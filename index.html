@@ -2704,7 +2704,8 @@ function bindMainEvents(){
     };
   });
   document.querySelectorAll('[data-delete-notif]').forEach(btn=>{
-    btn.onclick=async()=>{
+    btn.onclick=async e=>{
+      e.stopPropagation();
       try{
         const response=await api('deleteNotification',{id:btn.dataset.deleteNotif});
         S.data=response.state;
@@ -2715,55 +2716,39 @@ function bindMainEvents(){
   });
   document.querySelectorAll('[data-action="exportCSV"]').forEach(btn=>{
     btn.onclick=()=>{
-      const rows=[['Date','Title','Who','Amount','Direction','Status','Reference']];
-      (S.data.txs||[]).forEach(tx=>{
-        rows.push([fmtDate(tx.createdAt),tx.title||'',tx.who||'',tx.amount,tx.dir,tx.status||'',tx.ref||'']);
-      });
-      const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-      const blob=new Blob([csv],{type:'text/csv'});
+      const txs=S.data.txs||[];
+      if(!txs.length){ toast('No transactions to export.'); return; }
+      const headers=['ID','Date','Title','Counterparty','Amount','Direction','Status','Category','IBAN','Reference'];
+      const rows=txs.map(tx=>[
+        tx.id,
+        fmtDate(tx.createdAt),
+        tx.title||'',
+        tx.who||'',
+        Number(tx.amount||0).toFixed(2),
+        tx.dir==='in'?'Incoming':'Outgoing',
+        tx.status||'posted',
+        tx.category||'Transfer',
+        tx.iban||'',
+        tx.ref||''
+      ]);
+      const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
       const url=URL.createObjectURL(blob);
       const a=document.createElement('a');
-      a.href=url; a.download='transactions.csv'; a.click();
+      a.href=url;
+      a.download=`hap_transactions_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      toast('Transactions exported.');
     };
   });
-}
-
-function bindTransactionEvents(){
-  $('txSearch')?.addEventListener('input',e=>{
-    S.search=e.target.value;
-    const main=$('main');
-    if(main) main.innerHTML=transactionsView();
-    bindTransactionEvents();
-    bindMainEvents();
-    $('txSearch')?.focus();
+  document.querySelectorAll('[data-action="closeDrawer"]').forEach(btn=>{
+    btn.onclick=closeDrawer;
   });
-  $('txFilter')?.addEventListener('change',e=>{
-    S.filter=e.target.value;
-    const main=$('main');
-    if(main) main.innerHTML=transactionsView();
-    bindTransactionEvents();
-    bindMainEvents();
-  });
-}
-
-function bindPaymentEvents(){
-  document.querySelectorAll('[data-select-payee]').forEach(btn=>{
-    btn.onclick=()=>{
-      const payee=(S.data.payees||[]).find(p=>p.id===btn.dataset.selectPayee);
-      if(!payee) return;
-      S.draft={name:payee.name,iban:payee.iban,when:'now'};
-      S.step=1;
-      render();
-    };
-  });
-  $('paymentDetailsForm')?.addEventListener('submit',e=>{
-    e.preventDefault();
-    submitPaymentDetails();
-  });
-  $('paymentWhen')?.addEventListener('change',e=>{
-    const field=$('scheduleField');
-    if(field) field.classList.toggle('hidden',e.target.value!=='schedule');
+  document.querySelectorAll('[data-action="newPayment"]').forEach(btn=>{
+    btn.onclick=newPayment;
   });
   document.querySelectorAll('[data-action="paymentBack"]').forEach(btn=>{
     btn.onclick=paymentBack;
@@ -2771,32 +2756,48 @@ function bindPaymentEvents(){
   document.querySelectorAll('[data-action="confirmPayment"]').forEach(btn=>{
     btn.onclick=confirmPayment;
   });
-  document.querySelectorAll('[data-action="newPayment"]').forEach(btn=>{
-    btn.onclick=newPayment;
+}
+
+function bindPaymentEvents(){
+  $('paymentWhen')?.addEventListener('change',e=>{
+    const field=$('scheduleField');
+    if(field) field.classList.toggle('hidden',e.target.value!=='schedule');
+  });
+  $('paymentDetailsForm')?.addEventListener('submit',e=>{
+    e.preventDefault();
+    submitPaymentDetails();
   });
 }
 
-(async function boot(){
+function bindTransactionEvents(){
+  $('txSearch')?.addEventListener('input',e=>{
+    S.search=e.target.value;
+    render();
+  });
+  $('txFilter')?.addEventListener('change',e=>{
+    S.filter=e.target.value;
+    render();
+  });
+}
+
+async function init(){
+  document.documentElement.dataset.theme=S.theme;
+  document.documentElement.lang=S.lang;
   if(S.token){
     try{
       S.data=await api('getState');
-    }catch(e){
+      render();
+    }catch(error){
       S.token='';
+      S.data=null;
+      render();
     }
+  }else{
+    render();
   }
-  render();
-})();
+}
 
+init();
 </script>
-</body>
-</html>
-<!doctype html>
-<html>
-<body style="background: #15161A; color: white; font-family: sans-serif; padding: 20px;">
-  <h1>HTML Works</h1>
-  <div id="app">Waiting for JavaScript...</div>
-  <script>
-    document.getElementById('app').textContent = "JavaScript Works! The bank code has a syntax error.";
-  </script>
 </body>
 </html>
