@@ -1063,6 +1063,16 @@ finance@hapoaiim.com.
 
 'use strict';
 
+/* ============================================================
+   HAPOALIM BANK PRIVATE WEALTH
+   SINGLE-FILE BROWSER EDITION
+   No backend. No Google Apps Script. Uses localStorage.
+
+   LOGIN
+   Username: lisemariemfrancois@gmail.com
+   Password: Lise12345678
+   ============================================================ */
+
 const DEMO = {
   SESSION_MS: 30 * 60 * 1000,
   MAX_TX: 200,
@@ -1074,33 +1084,267 @@ const DEMO = {
 const $ = id => document.getElementById(id);
 const app = $('app');
 
+/* ============================================================
+   TRANSLATIONS
+   ============================================================ */
+
 const EN = {
-  Live:'Live', Data:'Data', welcome:'Welcome back.', welcomeSub:'A complete perspective on your financial world.',
-  login:'Welcome to private banking', username:'Username', password:'Password', reminder:'Private Banking only. Use private credentials.',
-  loginButton:'Enter Private Bank', hero:'A more complete view of your wealth.', heroSub:'Everyday banking and long-term wealth, thoughtfully connected.',
-  overview:'Overview', wealth:'Wealth & Investments', payments:'Payments', transactions:'Transactions', beneficiaries:'Beneficiaries', cards:'Cards', notifications:'Notifications', settings:'Settings',
-  balance:'Available balance', income:'Money in', expenses:'Money out', quick:'Quick actions', send:'Send money', history:'Transaction history', historySub:'Every movement, clearly presented.',
-  recent:'Recent activity', seeAll:'View all', analytics:'Spending insights', analyticsSub:'Explore your spending over time.', saved:'Saved beneficiaries', savedSub:'Manage your trusted recipients.',
-  cardTitle:'Your cards', cardSub:'Your card, your control.', inbox:'Notifications', inboxSub:'Stay informed about account activity.', profile:'Settings', profileSub:'Your account and preferences.',
-  holder:'Account holder', session:'Live session', currency:'Currency', language:'Language', theme:'Appearance', logout:'Sign out', amount:'Amount', recipient:'Recipient name', iban:'Recipient IBAN',
-  reference:'Payment reference', timing:'Transfer timing', now:'Send now', later:'Schedule for later', date:'Scheduled date', next:'Continue', back:'Back', review:'Review payment', confirm:'Confirm Transfer',
-  paymentSuccess:'Transfer submitted', paymentSuccessSub:'Your payment has been recorded.', newPayment:'Make another payment', paymentDetails:'Payment details', reviewDetails:'Review transfer',
-  search:'Search transactions', all:'All', incoming:'Incoming', outgoing:'Outgoing', export:'Export CSV', noTransactions:'No matching transactions.', noPayees:'No saved beneficiaries yet.',
-  remove:'Remove', pay:'Pay', cardStatus:'Card status', active:'Active', frozen:'Frozen', freeze:'Freeze card', unfreeze:'Unfreeze card', readAll:'Mark all as read', noNotifications:'You have no notifications.',
-  copy:'Copy IBAN', copied:'IBAN copied.', scheduled:'Scheduled', posted:'Posted', account:'Account', details:'Details', close:'Close', status:'Status', category:'Category', transactionDate:'Transaction date',
-  transactionId:'Transaction reference', paymentType:'Transfer', paymentNote:'Make sure the details are correct.', available:'Available', selectPayee:'Choose a saved beneficiary',
+  Live:'Live',
+  Data:'Data',
+  welcome:'Welcome back.',
+  welcomeSub:'A complete perspective on your financial world.',
+  login:'Welcome to private banking',
+  username:'Username',
+  password:'Password',
+  reminder:'Private Banking only. Use private credentials.',
+  loginButton:'Enter Private Bank',
+  loginHint:'Demo credentials are shown on this screen.',
+  processing:'Processing…',
+  hero:'A more complete view of your wealth.',
+  heroSub:'Everyday banking and long-term wealth, thoughtfully connected.',
+  overview:'Overview',
+  wealth:'Wealth & Investments',
+  payments:'Payments',
+  transactions:'Transactions',
+  beneficiaries:'Beneficiaries',
+  cards:'Cards',
+  notifications:'Notifications',
+  settings:'Settings',
+  balance:'Available balance',
+  income:'Money in',
+  expenses:'Money out',
+  quick:'Quick actions',
+  send:'Send money',
+  history:'Transaction history',
+  historySub:'Every movement, clearly presented.',
+  recent:'Recent activity',
+  seeAll:'View all',
+  analytics:'Spending insights',
+  analyticsSub:'Explore your spending over time.',
+  saved:'Saved beneficiaries',
+  savedSub:'Manage your trusted recipients.',
+  cardTitle:'Your cards',
+  cardSub:'Your card, your control.',
+  inbox:'Notifications',
+  inboxSub:'Stay informed about account activity.',
+  profile:'Settings',
+  profileSub:'Your account and preferences.',
+  holder:'Account holder',
+  session:'Live session',
+  currency:'Currency',
+  language:'Language',
+  theme:'Appearance',
+  logout:'Sign out',
+  amount:'Amount',
+  recipient:'Recipient name',
+  iban:'Recipient IBAN',
+  reference:'Payment reference',
+  timing:'Transfer timing',
+  now:'Send now',
+  later:'Schedule for later',
+  date:'Scheduled date',
+  next:'Continue',
+  back:'Back',
+  review:'Review payment',
+  confirm:'Confirm Transfer',
+  paymentSuccess:'Transfer submitted',
+  paymentSuccessSub:'Your payment has been recorded.',
+  newPayment:'Make another payment',
+  paymentDetails:'Payment details',
+  reviewDetails:'Review transfer',
+  search:'Search transactions',
+  all:'All',
+  incoming:'Incoming',
+  outgoing:'Outgoing',
+  export:'Export CSV',
+  noTransactions:'No matching transactions.',
+  noPayees:'No saved beneficiaries yet.',
+  remove:'Remove',
+  pay:'Pay',
+  cardStatus:'Card status',
+  active:'Active',
+  frozen:'Frozen',
+  freeze:'Freeze card',
+  unfreeze:'Unfreeze card',
+  readAll:'Mark all as read',
+  noNotifications:'You have no notifications.',
+  copy:'Copy IBAN',
+  copied:'IBAN copied.',
+  scheduled:'Scheduled',
+  posted:'Posted',
+  account:'Account',
+  details:'Details',
+  close:'Close',
+  status:'Status',
+  category:'Category',
+  transactionDate:'Transaction date',
+  transactionId:'Transaction reference',
+  paymentType:'Transfer',
+  paymentNote:'Make sure the details are correct.',
+  available:'Available',
+  selectPayee:'Choose a saved beneficiary',
   simulation:'Hapoalim is a member of the Federal Deposit Insurance Corporation (FDIC) and an Equal Housing Lender. Deposits are insured up to the maximum allowable law. All transactions executed through this platform are final, legally binding, and involve real financial movement.',
-  cardNotice:'Card controls affect only this card.', notificationNotice:'Notifications are generated within this account.', netWorth:'Total net worth', netWorthSub:'Your complete financial position, in one place.',
-  cash:'Everyday banking', investments:'Investments', savings:'Savings', portfolio:'Investment portfolio', portfolioSub:'Explore your investments and performance.', performance:'Portfolio performance',
-  allocation:'Asset allocation', holdings:'Your holdings', asset:'Asset', assetClass:'Asset class', units:'Units', unitPrice:'Unit price', marketValue:'Market value', costBasis:'Cost basis', gainLoss:'Unrealized gain / loss',
-  return:'Return', equity:'Equities', fixedIncome:'Fixed income', alternatives:'Alternatives', cashEquivalents:'Cash equivalents', portfolioValue:'Portfolio value', portfolioGain:'Portfolio gain',
-  viewWealth:'Explore wealth', goals:'Savings goals', goalsSub:'Plan and track your financial milestones.', createGoal:'Create savings goal', goalName:'Goal name', goalTarget:'Target amount', savedAmount:'Saved amount',
-  remaining:'Remaining', progress:'Progress', contribute:'Add contribution', contributionAmount:'Contribution amount', newGoal:'New savings goal', goalCreated:'Savings goal created.', contributionSaved:'Contribution recorded.',
-  noGoals:'No savings goals yet.', goalNotice:'Contributions transfer cash into savings. Total net worth remains unchanged.', accountOverview:'Your financial position', wealthSummary:'Private wealth overview', viewHoldings:'View holdings',
-  allTime:'All time', oneMonth:'1M', threeMonths:'3M', sixMonths:'6M', oneYear:'1Y', privateClient:'Private client', trainingEdition:'Private edition'
+  cardNotice:'Card controls affect only this card.',
+  notificationNotice:'Notifications are generated within this account.',
+  netWorth:'Total net worth',
+  netWorthSub:'Your complete financial position, in one place.',
+  cash:'Everyday banking',
+  investments:'Investments',
+  savings:'Savings',
+  portfolio:'Investment portfolio',
+  portfolioSub:'Explore your investments and performance.',
+  performance:'Portfolio performance',
+  allocation:'Asset allocation',
+  holdings:'Your holdings',
+  asset:'Asset',
+  assetClass:'Asset class',
+  units:'Units',
+  unitPrice:'Unit price',
+  marketValue:'Market value',
+  costBasis:'Cost basis',
+  gainLoss:'Unrealized gain / loss',
+  return:'Return',
+  equity:'Equities',
+  fixedIncome:'Fixed income',
+  alternatives:'Alternatives',
+  cashEquivalents:'Cash equivalents',
+  portfolioValue:'Portfolio value',
+  portfolioGain:'Portfolio gain',
+  viewWealth:'Explore wealth',
+  goals:'Savings goals',
+  goalsSub:'Plan and track your financial milestones.',
+  createGoal:'Create savings goal',
+  goalName:'Goal name',
+  goalTarget:'Target amount',
+  savedAmount:'Saved amount',
+  remaining:'Remaining',
+  progress:'Progress',
+  contribute:'Add contribution',
+  contributionAmount:'Contribution amount',
+  newGoal:'New savings goal',
+  goalCreated:'Savings goal created.',
+  contributionSaved:'Contribution recorded.',
+  noGoals:'No savings goals yet.',
+  goalNotice:'Contributions transfer cash into savings. Total net worth remains unchanged.',
+  accountOverview:'Your financial position',
+  wealthSummary:'Private wealth overview',
+  viewHoldings:'View holdings',
+  allTime:'All time',
+  oneMonth:'1M',
+  threeMonths:'3M',
+  sixMonths:'6M',
+  oneYear:'1Y',
+  privateClient:'Private client',
+  trainingEdition:'Private edition'
 };
 
-const TRANSLATIONS = { en: EN, et: EN, de: EN, fr: EN, es: EN };
+const TRANSLATIONS = {
+  en:{},
+  et:{
+    Live:'Reaalne',Data:'Andmed',
+    welcome:'Tere tulemast tagasi.',welcomeSub:'Täielik ülevaade sinu finantsmaailmast.',
+    login:'Tere tulemast privaatpangandusse',username:'Kasutajanimi',password:'Parool',
+    reminder:'Ainult privaatpangandus. Kasuta privaatseid volitusi.',loginButton:'Sisene panka',
+    overview:'Ülevaade',wealth:'Vara ja investeeringud',payments:'Maksed',transactions:'Tehingud',
+    beneficiaries:'Saajad',cards:'Kaardid',notifications:'Teavitused',settings:'Seaded',
+    balance:'Kasutatav jääk',income:'Laekumised',expenses:'Väljaminekud',quick:'Kiirtoimingud',
+    send:'Tee ülekanne',history:'Tehingute ajalugu',recent:'Viimased tehingud',seeAll:'Vaata kõiki',
+    analytics:'Kulude analüüs',saved:'Salvestatud saajad',cardTitle:'Sinu kaardid',inbox:'Teavitused',
+    profile:'Seaded',holder:'Konto omanik',language:'Keel',theme:'Välimus',logout:'Logi välja',
+    amount:'Summa',recipient:'Saaja nimi',iban:'Saaja IBAN',reference:'Makse selgitus',
+    timing:'Makse aeg',now:'Saada kohe',later:'Ajasta hilisemaks',date:'Makse kuupäev',
+    review:'Kontrolli makset',confirm:'Kinnita ülekanne',paymentSuccess:'Makse esitatud',
+    newPayment:'Tee uus makse',search:'Otsi tehinguid',all:'Kõik',incoming:'Laekumised',
+    outgoing:'Väljaminekud',export:'Ekspordi CSV',remove:'Eemalda',pay:'Maksa',
+    active:'Aktiivne',frozen:'Külmutatud',freeze:'Külmuta kaart',unfreeze:'Aktiveeri kaart',
+    readAll:'Märgi kõik loetuks',copy:'Kopeeri IBAN',copied:'IBAN kopeeritud.',
+    scheduled:'Ajastatud',posted:'Tehtud',status:'Olek',details:'Üksikasjad',close:'Sulge',
+    netWorth:'Kogu netovara',cash:'Igapäevapangandus',investments:'Investeeringud',savings:'Säästud',
+    portfolio:'Investeerimisportfell',performance:'Portfelli tootlus',allocation:'Varade jaotus',
+    holdings:'Investeeringud',marketValue:'Turuväärtus',gainLoss:'Realiseerimata kasum / kahjum',
+    goals:'Säästueesmärgid',createGoal:'Loo säästueesmärk',goalName:'Eesmärgi nimi',
+    goalTarget:'Sihtsumma',contribute:'Lisa sissemakse',viewWealth:'Vaata vara'
+  },
+  de:{
+    Live:'Live',Data:'Daten',
+    welcome:'Willkommen zurück.',welcomeSub:'Ihre gesamte Finanzwelt auf einen Blick.',
+    login:'Willkommen im Private Banking',username:'Benutzername',password:'Passwort',
+    reminder:'Nur Private Banking. Bitte private Zugangsdaten verwenden.',loginButton:'Private Bank betreten',
+    overview:'Übersicht',wealth:'Vermögen & Anlagen',payments:'Zahlungen',transactions:'Umsätze',
+    beneficiaries:'Empfänger',cards:'Karten',notifications:'Mitteilungen',settings:'Einstellungen',
+    balance:'Verfügbares Guthaben',income:'Einnahmen',expenses:'Ausgaben',quick:'Schnellzugriff',
+    send:'Geld überweisen',history:'Umsatzübersicht',recent:'Letzte Umsätze',seeAll:'Alle anzeigen',
+    analytics:'Ausgabenanalyse',saved:'Gespeicherte Empfänger',cardTitle:'Ihre Karten',inbox:'Mitteilungen',
+    profile:'Einstellungen',holder:'Kontoinhaber',language:'Sprache',theme:'Darstellung',logout:'Abmelden',
+    amount:'Betrag',recipient:'Empfängername',iban:'Empfänger-IBAN',reference:'Verwendungszweck',
+    timing:'Ausführung',now:'Sofort senden',later:'Später ausführen',review:'Zahlung prüfen',
+    confirm:'Überweisung bestätigen',paymentSuccess:'Zahlung eingereicht',search:'Umsätze suchen',
+    all:'Alle',incoming:'Eingänge',outgoing:'Ausgänge',export:'CSV exportieren',remove:'Entfernen',
+    pay:'Überweisen',active:'Aktiv',frozen:'Gesperrt',freeze:'Karte sperren',unfreeze:'Karte entsperren',
+    readAll:'Alle als gelesen markieren',copy:'IBAN kopieren',copied:'IBAN kopiert.',
+    scheduled:'Geplant',posted:'Gebucht',details:'Details',close:'Schließen',netWorth:'Gesamtvermögen',
+    cash:'Girokonto',investments:'Investitionen',savings:'Ersparnisse',portfolio:'Anlageportfolio',
+    performance:'Portfolioentwicklung',allocation:'Vermögensaufteilung',holdings:'Positionen',
+    marketValue:'Marktwert',gainLoss:'Unrealisierter Gewinn / Verlust',goals:'Sparziele',
+    createGoal:'Sparziel erstellen',goalName:'Name des Sparziels',goalTarget:'Zielbetrag',
+    contribute:'Einzahlung',viewWealth:'Vermögen ansehen'
+  },
+  fr:{
+    Live:'Live',Data:'Données',
+    welcome:'Bienvenue.',welcomeSub:'Une vision complète de votre patrimoine.',
+    login:'Bienvenue dans votre banque privée',username:'Identifiant',password:'Mot de passe',
+    reminder:'Banque privée uniquement. Utilisez vos identifiants privés.',loginButton:'Accéder à la banque privée',
+    overview:'Vue d’ensemble',wealth:'Patrimoine & placements',payments:'Paiements',transactions:'Opérations',
+    beneficiaries:'Bénéficiaires',cards:'Cartes',notifications:'Notifications',settings:'Paramètres',
+    balance:'Solde disponible',income:'Entrées',expenses:'Sorties',quick:'Accès rapide',
+    send:'Envoyer de l’argent',history:'Historique des opérations',recent:'Activité récente',
+    seeAll:'Tout afficher',analytics:'Analyse des dépenses',saved:'Bénéficiaires enregistrés',
+    cardTitle:'Vos cartes',inbox:'Notifications',profile:'Paramètres',holder:'Titulaire du compte',
+    language:'Langue',theme:'Apparence',logout:'Déconnexion',amount:'Montant',recipient:'Nom du bénéficiaire',
+    iban:'IBAN du bénéficiaire',reference:'Motif du paiement',timing:'Date du virement',
+    now:'Envoyer maintenant',later:'Programmer',review:'Vérifier le paiement',
+    confirm:'Confirmer le virement',paymentSuccess:'Paiement soumis',search:'Rechercher des opérations',
+    all:'Tout',incoming:'Entrées',outgoing:'Sorties',export:'Exporter CSV',remove:'Supprimer',pay:'Payer',
+    active:'Active',frozen:'Bloquée',freeze:'Bloquer la carte',unfreeze:'Débloquer la carte',
+    readAll:'Tout marquer comme lu',copy:'Copier l’IBAN',copied:'IBAN copié.',scheduled:'Programmé',
+    posted:'Effectué',details:'Détails',close:'Fermer',netWorth:'Patrimoine net',cash:'Compte courant',
+    investments:'Investissements',savings:'Épargne',portfolio:'Portefeuille',performance:'Performance',
+    allocation:'Répartition des actifs',holdings:'Positions',marketValue:'Valeur de marché',
+    gainLoss:'Plus-value / moins-value latente',goals:'Objectifs d’épargne',createGoal:'Créer un objectif',
+    goalName:'Nom de l’objectif',goalTarget:'Montant cible',contribute:'Ajouter une contribution',
+    viewWealth:'Explorer le patrimoine'
+  },
+  es:{
+    Live:'En vivo',Data:'Datos',
+    welcome:'Bienvenido de nuevo.',welcomeSub:'Una visión completa de tus finanzas.',
+    login:'Bienvenido a la banca privada',username:'Usuario',password:'Contraseña',
+    reminder:'Solo banca privada. Usa credenciales privadas.',loginButton:'Entrar en el banco privado',
+    overview:'Resumen',wealth:'Patrimonio e inversiones',payments:'Pagos',transactions:'Movimientos',
+    beneficiaries:'Beneficiarios',cards:'Tarjetas',notifications:'Notificaciones',settings:'Configuración',
+    balance:'Saldo disponible',income:'Ingresos',expenses:'Gastos',quick:'Acceso rápido',
+    send:'Enviar dinero',history:'Historial de movimientos',recent:'Actividad reciente',
+    seeAll:'Ver todo',analytics:'Análisis de gastos',saved:'Beneficiarios guardados',cardTitle:'Tus tarjetas',
+    inbox:'Notificaciones',profile:'Configuración',holder:'Titular de la cuenta',language:'Idioma',
+    theme:'Apariencia',logout:'Cerrar sesión',amount:'Importe',recipient:'Nombre del destinatario',
+    iban:'IBAN del destinatario',reference:'Concepto del pago',timing:'Fecha del pago',
+    now:'Enviar ahora',later:'Programar',review:'Revisar el pago',confirm:'Confirmar transferencia',
+    paymentSuccess:'Pago enviado',search:'Buscar movimientos',all:'Todos',incoming:'Entradas',
+    outgoing:'Salidas',export:'Exportar CSV',remove:'Eliminar',pay:'Pagar',active:'Activa',
+    frozen:'Bloqueada',freeze:'Bloquear tarjeta',unfreeze:'Desbloquear tarjeta',
+    readAll:'Marcar todo como leído',copy:'Copiar IBAN',copied:'IBAN copiado.',scheduled:'Programado',
+    posted:'Realizado',details:'Detalles',close:'Cerrar',netWorth:'Patrimonio neto',cash:'Cuenta corriente',
+    investments:'Inversiones',savings:'Ahorros',portfolio:'Cartera de inversión',
+    performance:'Rendimiento de cartera',allocation:'Distribución de activos',holdings:'Posiciones',
+    marketValue:'Valor de mercado',gainLoss:'Ganancia / pérdida no realizada',goals:'Objetivos de ahorro',
+    createGoal:'Crear objetivo',goalName:'Nombre del objetivo',goalTarget:'Importe objetivo',
+    contribute:'Añadir aportación',viewWealth:'Explorar patrimonio'
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
 const SUPPORTED_LANGUAGES=['en','et','de','fr','es'];
 
 const S={
@@ -1124,16 +1368,46 @@ if(!['dark','light'].includes(S.theme)) S.theme='dark';
 document.documentElement.dataset.theme=S.theme;
 document.documentElement.lang=S.lang;
 
-function t(key){ return TRANSLATIONS[S.lang]?.[key]||EN[key]||key; }
-function esc(value){ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function money(value){ return new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR'}).format(Number(value)||0); }
-function compactMoney(value){ return new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR',notation:'compact',maximumFractionDigits:1}).format(Number(value)||0); }
-function percent(value){ return new Intl.NumberFormat(S.lang,{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0); }
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+function t(key){
+  return TRANSLATIONS[S.lang]?.[key]||EN[key]||key;
+}
+
+function esc(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function money(value){
+  return new Intl.NumberFormat(S.lang,{
+    style:'currency',currency:'EUR'
+  }).format(Number(value)||0);
+}
+
+function compactMoney(value){
+  return new Intl.NumberFormat(S.lang,{
+    style:'currency',currency:'EUR',notation:'compact',maximumFractionDigits:1
+  }).format(Number(value)||0);
+}
+
+function percent(value){
+  return new Intl.NumberFormat(S.lang,{
+    style:'percent',minimumFractionDigits:2,maximumFractionDigits:2
+  }).format(Number(value)||0);
+}
+
 function fmtDate(value){
   const date=new Date(value);
   if(Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat(S.lang,{day:'numeric',month:'short',year:'numeric'}).format(date);
+  return new Intl.DateTimeFormat(S.lang,{
+    day:'numeric',month:'short',year:'numeric'
+  }).format(date);
 }
+
 function uuid(){
   if(window.crypto?.randomUUID) return crypto.randomUUID();
   if(window.crypto?.getRandomValues){
@@ -1143,11 +1417,12 @@ function uuid(){
     const hex=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
     return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
   }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/c=>{
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
     const r=Math.random()*16|0;
     return (c==='x'?r:(r&0x3|0x8)).toString(16);
   });
 }
+
 function toast(message){
   const element=$('toast');
   if(!element)return;
@@ -1156,6 +1431,10 @@ function toast(message){
   clearTimeout(toast.timer);
   toast.timer=setTimeout(()=>element.classList.add('hidden'),3500);
 }
+
+/* ============================================================
+   LOCAL STORAGE ACCOUNT
+   ============================================================ */
 
 function hashPassword(password, salt){
   let h1=0xdeadbeef^salt.length, h2=0x41c6ce57^password.length;
@@ -1178,7 +1457,9 @@ function loadAccount(){
   }catch(e){ return null; }
 }
 
-function saveAccount(account){ localStorage.setItem(DEMO.STORAGE_KEY,JSON.stringify(account)); }
+function saveAccount(account){
+  localStorage.setItem(DEMO.STORAGE_KEY,JSON.stringify(account));
+}
 
 function createAccount(){
   const now=Date.now();
@@ -1188,8 +1469,8 @@ function createAccount(){
     passwordHash:'',
     balanceCents:8371700,
     account:{
-      holder:'LISE MARIE C FRANCOIS',
-      iban:'DE65 2022 0800 0075 7666 70',
+      holder:'Lise Francois',
+      iban:'',
       country:'Belgium',
       currency:'EUR',
       email:DEMO.CLIENT_EMAIL
@@ -1208,8 +1489,8 @@ function createAccount(){
         id:'SIM-20261109-002',
         createdAt:Date.UTC(2026,10,9,11,0,0),
         title:'Outgoing bank transfer',
-        who:'LISE MARIE C FRANCOIS',
-        iban:'DE65 2022 0800 0075 7666 70',
+        who:'Lise francois',
+        iban:'BE73 2500 0379 0260',
         amount:167.00,
         dir:'out',status:'posted',category:'Transfer',currency:'EUR',
         ref:'Outgoing transfer'
@@ -1217,10 +1498,10 @@ function createAccount(){
     ],
     payees:[{
       id:'lise-beneficiary',
-      name:'LISE MARIE C FRANCOIS',
-      iban:'DE65 2022 0800 0075 7666 70'
+      name:'Lise francois',
+      iban:'BE73 2500 0379 0260'
     }],
-    card:{last4:'6670',holder:'LISE MARIE C FRANCOIS',expiry:'09/29',frozen:false},
+    card:{last4:'0260',holder:'LISE FRANCOIS',expiry:'09/29',frozen:false},
     recentLogins:[{device:'Browser',when:now,ip:'Not collected',current:true}],
     notifications:[{
       id:'lise-welcome',
@@ -1250,7 +1531,13 @@ function createAccount(){
   return account;
 }
 
-function getOrCreateAccount(){ return loadAccount()||createAccount(); }
+function getOrCreateAccount(){
+  return loadAccount()||createAccount();
+}
+
+/* ============================================================
+   PUBLIC STATE
+   ============================================================ */
 
 function publicState(account){
   const balance=account.balanceCents/100;
@@ -1259,7 +1546,10 @@ function publicState(account){
     wealth:{
       holdings:account.wealth.holdings,
       savings:account.wealth.savingsCents/100,
-      goals:account.wealth.goals.map(g=>({ id:g.id,name:g.name,target:g.targetCents/100,saved:g.savedCents/100,createdAt:g.createdAt })),
+      goals:account.wealth.goals.map(g=>({
+        id:g.id,name:g.name,target:g.targetCents/100,
+        saved:g.savedCents/100,createdAt:g.createdAt
+      })),
       portfolioValue:balance,
       netWorth:balance,
       asOf:Date.now(),
@@ -1274,6 +1564,10 @@ function publicState(account){
     session:{username:account.username,expiresAt:Date.now()+DEMO.SESSION_MS}
   };
 }
+
+/* ============================================================
+   SIMULATED API
+   ============================================================ */
 
 async function api(action,payload={}){
   await new Promise(r=>setTimeout(r,80));
@@ -1303,40 +1597,52 @@ async function api(action,payload={}){
   const account=getOrCreateAccount();
 
   switch(action){
-    case 'getState': return publicState(account);
-    case 'removePayee':{
+    case 'getState':
+      return publicState(account);
+          case 'removePayee':{
       const id=String(payload.id||'');
       if(!account.payees.some(p=>p.id===id)) throw new Error('Beneficiary not found.');
       account.payees=account.payees.filter(p=>p.id!==id);
       saveAccount(account);
       return {state:publicState(account)};
     }
+
     case 'freezeCard':
       if(typeof payload.frozen!=='boolean') throw new Error('Invalid card status.');
       account.card.frozen=payload.frozen;
       saveAccount(account);
       return {state:publicState(account)};
+
     case 'markNotifsRead':
       account.notifications.forEach(n=>n.read=true);
       saveAccount(account);
       return {state:publicState(account)};
+
     case 'deleteNotification': {
       const id = String(payload.id || '');
       const before = account.notifications.length;
       account.notifications = account.notifications.filter(n => n.id !== id);
-      if (account.notifications.length === before) throw new Error('Notification not found.');
+      if (account.notifications.length === before) {
+        throw new Error('Notification not found.');
+      }
       saveAccount(account);
       return { state: publicState(account) };
     }
+
     case 'deleteTransaction': {
       const id = String(payload.id || '');
       const before = account.txs.length;
       account.txs = account.txs.filter(tx => tx.id !== id);
-      if (account.txs.length === before) throw new Error('Transaction not found.');
+      if (account.txs.length === before) {
+        throw new Error('Transaction not found.');
+      }
       saveAccount(account);
       return { state: publicState(account) };
     }
-    case 'transfer': return transferLocal(payload,account);
+
+    case 'transfer':
+      return transferLocal(payload,account);
+
     case 'createGoal':{
       const name=String(payload.name||'').trim();
       if(name.length<2||name.length>60) throw new Error('Goal name must be 2–60 characters.');
@@ -1345,10 +1651,13 @@ async function api(action,payload={}){
       const targetCents=Math.round(Number(target)*100);
       if(targetCents<=0||targetCents>100000000) throw new Error('Amount outside allowed range.');
       if(account.wealth.goals.length>=12) throw new Error('Maximum 12 goals per account.');
-      account.wealth.goals.push({ id:uuid(),name:name,targetCents:targetCents,savedCents:0,createdAt:Date.now() });
+      account.wealth.goals.push({
+        id:uuid(),name:name,targetCents:targetCents,savedCents:0,createdAt:Date.now()
+      });
       saveAccount(account);
       return {state:publicState(account)};
     }
+
     case 'contributeGoal':{
       const requestId=String(payload.requestId||'');
       const requests=account.wealth.contributionRequests;
@@ -1366,12 +1675,18 @@ async function api(action,payload={}){
       requests[requestId]=true;
       const keys=Object.keys(requests);
       if(keys.length>60) keys.slice(0,keys.length-60).forEach(k=>delete requests[k]);
-      account.notifications.unshift({ id:uuid(),title:'Savings goal updated',body:'Contribution to '+goal.name+' recorded.',createdAt:Date.now(),read:false });
+      account.notifications.unshift({
+        id:uuid(),title:'Savings goal updated',
+        body:'Contribution to '+goal.name+' recorded. No real money moved.',
+        createdAt:Date.now(),read:false
+      });
       account.notifications=account.notifications.slice(0,30);
       saveAccount(account);
       return {state:publicState(account)};
     }
-    default: throw new Error('Unknown API action: '+action);
+
+    default:
+      throw new Error('Unknown API action: '+action);
   }
 }
 
@@ -1408,7 +1723,11 @@ function transferLocal(payload,account){
   const keys=Object.keys(account.requests);
   if(keys.length>100) keys.slice(0,keys.length-100).forEach(k=>delete account.requests[k]);
 
-  account.notifications.unshift({ id:uuid(),title:'Transfer declined',body:'Transferred Declined. No funds were transferred.',createdAt:now,read:false });
+  account.notifications.unshift({
+    id:uuid(),title:'Transfer declined',
+    body:'Transferred Declined. No funds were transferred.',
+    createdAt:now,read:false
+  });
   account.notifications=account.notifications.slice(0,30);
 
   saveAccount(account);
@@ -1416,12 +1735,24 @@ function transferLocal(payload,account){
   return {ref:declinedRef,status:'declined',state:publicState(account)};
 }
 
+/* ============================================================
+   NAVIGATION AND BRAND
+   ============================================================ */
+
 const NAVIGATION=[
-  ['overview','◫'], ['wealth','◇'], ['payments','↗'], ['transactions','≡'],
-  ['beneficiaries','♧'], ['cards','▣'], ['notifications','♢'], ['settings','⚙']
+  ['overview','◫'],
+  ['wealth','◇'],
+  ['payments','↗'],
+  ['transactions','≡'],
+  ['beneficiaries','♧'],
+  ['cards','▣'],
+  ['notifications','♢'],
+  ['settings','⚙']
 ];
 
-function brand(){ return `<div class="brand"><span class="mark">D</span>HAPOALIM <b>BANK</b></div>`; }
+function brand(){
+  return `<div class="brand"><span class="mark">D</span>HAPOALIM <b>BANK</b></div>`;
+}
 
 function controls(){
   return `
@@ -1448,24 +1779,32 @@ function pageHead(title,subtitle,action=''){
   `;
 }
 
+/* ============================================================
+   LOGIN
+   ============================================================ */
+
 function loginView(){
   return `
     <div class="login">
       <section class="login-art">
         ${brand()}
         <div>
-          <div class="eyebrow" style="color:var(--champagne);margin-bottom:20px">HAPOALIM BANK / PRIVATE WEALTH</div>
+          <div class="eyebrow" style="color:var(--champagne);margin-bottom:20px">
+            HAPOALIM BANK / PRIVATE WEALTH
+          </div>
           <h1>A more complete view of <em>your wealth.</em></h1>
           <p>${esc(t('heroSub'))}</p>
         </div>
         <footer>HAPOALIM BANK · PRIVATE WEALTH · PRIVATE EDITION</footer>
       </section>
+
       <section class="login-right">
         <div class="login-form">
           <div class="login-controls">${controls()}</div>
           <div class="eyebrow">YOUR PRIVATE BANKING SPACE</div>
           <h1>${esc(t('login'))}</h1>
           <p>${esc(t('welcomeSub'))}</p>
+
           <form id="loginForm" style="margin-top:30px">
             <div class="field">
               <label for="username">${esc(t('username'))}</label>
@@ -1477,12 +1816,17 @@ function loginView(){
             </div>
             <button class="btn" type="submit" style="width:100%">${esc(t('loginButton'))} ↗</button>
           </form>
+
           <div id="loginError"></div>
         </div>
       </section>
     </div>
   `;
 }
+
+/* ============================================================
+   SHELL
+   ============================================================ */
 
 function shellView(){
   const holder=S.data?.account?.holder||'Private Client';
@@ -1513,6 +1857,7 @@ function shellView(){
           </button>
         </div>
       </aside>
+
       <div>
         <header class="topbar">
           <div class="row" style="justify-content:flex-start">
@@ -1527,13 +1872,18 @@ function shellView(){
   `;
 }
 
+/* ============================================================
+   TRANSACTION LIST
+   ============================================================ */
+
 function transactionList(items, allowDelete){
   if(!items.length) return `<div class="empty">${esc(t('noTransactions'))}</div>`;
   return items.map(tx=>{
     const index=(S.data.txs||[]).indexOf(tx);
     const incoming=tx.dir==='in';
     return `
-      <div class="tx" data-tx-index="${index}" role="button" tabindex="0" aria-label="${esc(t('details'))}: ${esc(tx.who||tx.title)}">
+      <div class="tx" data-tx-index="${index}" role="button" tabindex="0"
+        aria-label="${esc(t('details'))}: ${esc(tx.who||tx.title)}">
         <div class="txicon">${incoming?'↙':'↗'}</div>
         <div class="txbody">
           <strong>${esc(tx.who||tx.title||'Transfer')}</strong>
@@ -1543,11 +1893,21 @@ function transactionList(items, allowDelete){
           ${incoming?'+':'−'}${money(tx.amount)}
           <div style="font-size:10px;color:var(--sub);font-weight:400">${esc(t(tx.status||'posted'))}</div>
         </div>
-        ${allowDelete ? `<button class="tx-delete" type="button" data-delete-tx="${esc(tx.id)}" onclick="event.stopPropagation();">×</button>` : ''}
+        ${allowDelete ? `
+          <button class="tx-delete" type="button"
+            data-delete-tx="${esc(tx.id)}"
+            title="Delete transaction"
+            aria-label="Delete transaction"
+            onclick="event.stopPropagation();">×</button>
+        ` : ''}
       </div>
     `;
   }).join('');
 }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
 
 function dashboardView(){
   const d=S.data;
@@ -1561,7 +1921,9 @@ function dashboardView(){
   const savings=Number(wealth.savings||0);
 
   return `
-    ${pageHead(t('welcome'),t('welcomeSub'),`<button class="btn" data-page="payments">${esc(t('send'))} ↗</button>`)}
+    ${pageHead(t('welcome'),t('welcomeSub'),
+      `<button class="btn" data-page="payments">${esc(t('send'))} ↗</button>`)}
+
     <section class="panel wealth-hero" style="margin-bottom:20px;padding:30px">
       <div class="row" style="align-items:flex-start;flex-wrap:wrap">
         <div>
@@ -1569,7 +1931,10 @@ function dashboardView(){
           <div class="wealth-number">${money(netWorth)}</div>
           <p>${esc(t('netWorthSub'))}</p>
         </div>
-        <button class="btn ghost" data-page="wealth" style="background:#FFFFFF14;color:white;border-color:#FFFFFF40">${esc(t('viewWealth'))} ↗</button>
+        <button class="btn ghost" data-page="wealth"
+          style="background:#FFFFFF14;color:white;border-color:#FFFFFF40">
+          ${esc(t('viewWealth'))} ↗
+        </button>
       </div>
       <div class="divider" style="border-color:#FFFFFF25"></div>
       <div class="grid three">
@@ -1582,6 +1947,7 @@ function dashboardView(){
           `).join('')}
       </div>
     </section>
+
     <div class="grid two">
       <section class="panel balance">
         <div>
@@ -1592,7 +1958,7 @@ function dashboardView(){
           <div>
             <p class="tiny">${esc(t('holder'))}</p>
             <strong>${esc(d.account.holder)}</strong>
-            <div class="tiny" style="margin-top:8px; color:#C2B7BD;">IBAN: <strong style="color:white">${esc(d.account.iban)}</strong></div>
+            <div class="tiny" style="margin-top:8px; color:#C2B7BD;">IBAN: <strong style="color:white">Not assigned</strong></div>
           </div>
           <div style="text-align:right; background:rgba(255,255,255,0.1); padding:8px 12px; border-radius:8px;">
             <p class="tiny" style="color:#E8D5D9">Contact Finance</p>
@@ -1600,6 +1966,7 @@ function dashboardView(){
           </div>
         </div>
       </section>
+
       <section class="panel">
         <div class="eyebrow">${esc(t('quick'))}</div>
         <h2 style="margin-top:8px">${esc(t('quick'))}</h2>
@@ -1611,7 +1978,9 @@ function dashboardView(){
         </div>
       </section>
     </div>
+
     <div class="space"></div>
+
     <div class="grid three">
       <section class="panel stat">
         <div class="eyebrow">${esc(t('income'))}</div>
@@ -1629,7 +1998,9 @@ function dashboardView(){
         <div class="muted tiny">${esc(t('Data'))}</div>
       </section>
     </div>
+
     <div class="space"></div>
+
     <div class="grid two">
       <section class="panel">
         <div class="panel-head">
@@ -1638,6 +2009,7 @@ function dashboardView(){
         </div>
         ${transactionList(txs.slice(0,6))}
       </section>
+
       <section class="panel">
         <div class="panel-head">
           <h2>${esc(t('analytics'))}</h2>
@@ -1652,7 +2024,9 @@ function dashboardView(){
         <div id="chartDetail" class="chartdetail"></div>
       </section>
     </div>
+
     <div class="space"></div>
+
     <div class="grid two">
       <section class="panel">
         <div class="panel-head">
@@ -1664,6 +2038,7 @@ function dashboardView(){
         <div id="dashboardAllocation"></div>
         <div class="notice">${esc(t('Data'))}</div>
       </section>
+
       <section class="panel">
         <div class="panel-head">
           <h2>${esc(t('goals'))}</h2>
@@ -1691,12 +2066,18 @@ function dashboardView(){
   `;
 }
 
+/* ============================================================
+   SPENDING CHART
+   ============================================================ */
+
 function drawSpendingChart(){
   const container=$('chart');
   if(!container||!S.data) return;
+
   const today=new Date();
   const count=S.period==='week'?7:S.period==='month'?30:12;
   const values=[], labels=[];
+
   for(let i=count-1;i>=0;i--){
     let start,end,label;
     if(S.period==='year'){
@@ -1710,18 +2091,25 @@ function drawSpendingChart(){
     }
     const value=(S.data.txs||[]).reduce((sum,tx)=>{
       const time=new Date(tx.createdAt).getTime();
-      if(tx.status==='posted'&&tx.dir==='out'&&time>=start.getTime()&&time<end.getTime()) return sum+Number(tx.amount||0);
+      if(tx.status==='posted'&&tx.dir==='out'&&time>=start.getTime()&&time<end.getTime()){
+        return sum+Number(tx.amount||0);
+      }
       return sum;
     },0);
     values.push(value);
     labels.push(label);
   }
+
   const maximum=Math.max(1,...values);
   const total=values.reduce((s,n)=>s+n,0);
+
   container.innerHTML=`
     <div class="chart">
       ${values.map((value,index)=>`
-        <button class="bar" data-bar="${index}" style="height:${Math.max(3,value/maximum*100)}%" title="${esc(labels[index])}: ${money(value)}"></button>
+        <button class="bar" data-bar="${index}"
+          style="height:${Math.max(3,value/maximum*100)}%"
+          title="${esc(labels[index])}: ${money(value)}"
+          aria-label="${esc(labels[index])}: ${money(value)}"></button>
       `).join('')}
     </div>
     <div class="chartlabels">
@@ -1730,8 +2118,10 @@ function drawSpendingChart(){
       <span>${esc(labels[labels.length-1])}</span>
     </div>
   `;
+
   const detail=$('chartDetail');
   if(detail) detail.textContent=`${t('expenses')}: ${money(total)}`;
+
   container.querySelectorAll('[data-bar]').forEach(button=>{
     button.addEventListener('click',()=>{
       container.querySelectorAll('.bar').forEach(b=>b.classList.remove('active'));
@@ -1742,18 +2132,44 @@ function drawSpendingChart(){
   });
 }
 
-function wealthData(){ return S.data?.wealth||{holdings:[],goals:[],portfolioValue:0,savings:0,netWorth:S.data?.balance||0}; }
-function holdingValue(h){ return Number(h.value??(Number(h.units||0)*Number(h.price||0))); }
-function holdingCost(h){ return Number(h.invested??(Number(h.units||0)*Number(h.cost||0))); }
-function portfolioSummary(){ const value=Number(S.data?.wealth?.portfolioValue??S.data?.balance??0); return {value:value,cost:value,gain:0,returnPct:0}; }
+/* ============================================================
+   WEALTH
+   ============================================================ */
+
+function wealthData(){
+  return S.data?.wealth||{holdings:[],goals:[],portfolioValue:0,savings:0,netWorth:S.data?.balance||0};
+}
+
+function holdingValue(h){
+  return Number(h.value??(Number(h.units||0)*Number(h.price||0)));
+}
+function holdingCost(h){
+  return Number(h.invested??(Number(h.units||0)*Number(h.cost||0)));
+}
+
+function portfolioSummary(){
+  const value=Number(S.data?.wealth?.portfolioValue??S.data?.balance??0);
+  return {value:value,cost:value,gain:0,returnPct:0};
+}
+
+function allocationData(){
+  const value=portfolioSummary().value;
+  return value>0?[{name:'Account portfolio',value:value,percentage:100,color:'#A80F30'}]:[];
+}
 
 function allocationView(compact=false){
-  const allocation=[{name:'Account portfolio',value:portfolioSummary().value,percentage:100,color:'#A80F30'}];
+  const allocation=allocationData();
   const total=portfolioSummary().value;
-  if(!total) return `<div class="empty">No investments are available.</div>`;
+  if(!allocation.length) return `<div class="empty">No investments are available.</div>`;
+  let cursor=0;
+  const stops=allocation.map(item=>{
+    const start=cursor; cursor+=item.percentage;
+    return `${item.color} ${start}% ${cursor}%`;
+  }).join(',');
+
   return `
     <div class="row" style="align-items:center;gap:25px;flex-wrap:wrap">
-      <div class="wealth-donut" style="width:${compact?'145px':'190px'};background:conic-gradient(#A80F30 0% 100%)">
+      <div class="wealth-donut" style="width:${compact?'145px':'190px'};background:conic-gradient(${stops})">
         <div class="wealth-donut-center">
           <div class="eyebrow">${esc(t('portfolioValue'))}</div>
           <div class="money" style="font-size:${compact?'18px':'22px'}">${compactMoney(total)}</div>
@@ -1787,6 +2203,7 @@ function performanceSeries(period){
     year:{count:12,days:30,trend:.082,volatility:.015},
     all:{count:24,days:30,trend:.14,volatility:.021}
   }[period]||{count:12,days:30,trend:.082,volatility:.015};
+
   const current=portfolioSummary().value;
   const points=[];
   for(let i=0;i<config.count;i++){
@@ -1802,7 +2219,10 @@ function performanceSeries(period){
 }
 
 function performanceChartMarkup(){
-  const periods=[['month',t('oneMonth')],['quarter',t('threeMonths')],['half',t('sixMonths')],['year',t('oneYear')],['all',t('allTime')]];
+  const periods=[
+    ['month',t('oneMonth')],['quarter',t('threeMonths')],['half',t('sixMonths')],
+    ['year',t('oneYear')],['all',t('allTime')]
+  ];
   return `
     <div class="panel-head" style="align-items:flex-start;flex-wrap:wrap">
       <div>
@@ -1826,8 +2246,10 @@ function renderPerformanceChart(){
   const container=$('performanceChart');
   const tooltip=$('performanceTooltip');
   if(!container) return;
+
   const points=performanceSeries(S.wealthPeriod);
   if(!points.length){ container.innerHTML=`<div class="empty">No portfolio data.</div>`; return; }
+
   const width=760,height=245,left=10,right=10,top=18,bottom=25;
   const plotWidth=width-left-right, plotHeight=height-top-bottom;
   const values=points.map(p=>p.value);
@@ -1835,21 +2257,28 @@ function renderPerformanceChart(){
   const range=Math.max(1,maximum-minimum);
   const padding=range*.18;
   const minY=Math.max(0,minimum-padding), maxY=maximum+padding;
+
   const x=i=>left+i/Math.max(1,points.length-1)*plotWidth;
   const y=v=>top+(1-(v-minY)/(maxY-minY))*plotHeight;
   const coords=points.map((p,i)=>({x:x(i),y:y(p.value)}));
   const line=coords.map((p,i)=>`${i===0?'M':'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
   const area=line+` L ${coords[coords.length-1].x} ${height-bottom} L ${coords[0].x} ${height-bottom} Z`;
+
   const gridLines=[0,.25,.5,.75,1].map(f=>{
     const yy=top+f*plotHeight;
     return `<line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" stroke="var(--line)" stroke-dasharray="4 5"></line>`;
   }).join('');
+
   const markers=coords.map((p,i)=>`
-    <circle class="wealth-chart-point" data-performance-point="${i}" cx="${p.x}" cy="${p.y}" r="5" opacity="0" tabindex="0" role="button"></circle>
+    <circle class="wealth-chart-point" data-performance-point="${i}" cx="${p.x}" cy="${p.y}" r="5"
+      opacity="0" tabindex="0" role="button"
+      aria-label="${esc(fmtDate(points[i].date)+': '+money(points[i].value))}"></circle>
   `).join('');
+
   const first=points[0], last=points[points.length-1];
+
   container.innerHTML=`
-    <svg class="wealth-chart" viewBox="0 0 ${width} ${height}" role="img">
+    <svg class="wealth-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Illustrative portfolio performance">
       <defs>
         <linearGradient id="wealthGradient" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#A80F30" stop-opacity=".28"></stop>
@@ -1866,8 +2295,10 @@ function renderPerformanceChart(){
       <span>${fmtDate(last.date)}</span>
     </div>
   `;
+
   const change=last.value-first.value;
   const changePct=first.value>0?change/first.value:0;
+
   function showPoint(index){
     const point=points[index];
     if(!point||!tooltip) return;
@@ -1876,12 +2307,20 @@ function renderPerformanceChart(){
       circle.setAttribute('opacity',Number(circle.dataset.performancePoint)===index?'1':'0');
     });
   }
+
   container.querySelectorAll('[data-performance-point]').forEach(circle=>{
     const index=Number(circle.dataset.performancePoint);
     circle.addEventListener('mouseenter',()=>showPoint(index));
+    circle.addEventListener('focus',()=>showPoint(index));
     circle.addEventListener('click',()=>showPoint(index));
+    circle.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showPoint(index); }
+    });
   });
-  if(tooltip) tooltip.textContent=`${money(last.value)} · ${change>=0?'+':''}${money(change)} (${change>=0?'+':''}${percent(changePct)})`;
+
+  if(tooltip){
+    tooltip.textContent=`${money(last.value)} · ${change>=0?'+':''}${money(change)} (${change>=0?'+':''}${percent(changePct)}) · Illustrative period change`;
+  }
 }
 
 function holdingsView(limit=0){
@@ -1892,7 +2331,7 @@ function holdingsView(limit=0){
     const value=holdingValue(h), cost=holdingCost(h);
     const gain=value-cost, gainPct=cost>0?gain/cost:0;
     return `
-      <div class="holding" data-holding="${esc(h.id)}" role="button" tabindex="0">
+      <div class="holding" data-holding="${esc(h.id)}" role="button" tabindex="0" aria-label="${esc(h.name)}">
         <div class="ticker" style="color:${esc(h.color||'#D9C6A3')}">${esc(h.ticker)}</div>
         <div style="min-width:0">
           <strong>${esc(h.name)}</strong>
@@ -1933,7 +2372,8 @@ function goalCardsView(){
               <span>${esc(t('remaining'))}</span>
               <strong>${money(remaining)}</strong>
             </div>
-            <button class="btn ghost small" data-contribute-goal="${esc(goal.id)}" ${remaining<=0?'disabled':''} style="width:100%;margin-top:18px">
+            <button class="btn ghost small" data-contribute-goal="${esc(goal.id)}"
+              ${remaining<=0?'disabled':''} style="width:100%;margin-top:18px">
               + ${esc(t('contribute'))}
             </button>
           </div>
@@ -2004,8 +2444,11 @@ function wealthView(){
   const cash=Number(S.data.balance||0);
   const savings=Number(w.savings||0);
   const netWorth=Number(w.netWorth??(cash+savings+summary.value));
+
   return `
-    ${pageHead(t('wealth'),t('portfolioSub'),`<button class="btn" data-action="showGoalForm">+ ${esc(t('createGoal'))}</button>`)}
+    ${pageHead(t('wealth'),t('portfolioSub'),
+      `<button class="btn" data-action="showGoalForm">+ ${esc(t('createGoal'))}</button>`)}
+
     <section class="panel wealth-hero" style="padding:32px;margin-bottom:19px">
       <div class="eyebrow">${esc(t('netWorth'))}</div>
       <div class="wealth-number">${money(netWorth)}</div>
@@ -2023,6 +2466,7 @@ function wealthView(){
         </div>
       </div>
     </section>
+
     <div class="wealth-kpis" style="margin-bottom:19px">
       ${[[t('cash'),cash,'↗'],[t('investments'),summary.value,'◇'],[t('savings'),savings,'◎']]
         .map(([label,value,symbol])=>`
@@ -2035,7 +2479,9 @@ function wealthView(){
           </section>
         `).join('')}
     </div>
+
     <section class="panel" style="margin-bottom:19px">${performanceChartMarkup()}</section>
+
     <div class="grid two" style="margin-bottom:19px">
       <section class="panel">
         <div class="panel-head"><h2>${esc(t('allocation'))}</h2></div>
@@ -2050,6 +2496,7 @@ function wealthView(){
         <div class="notice">${esc(t('Data'))}</div>
       </section>
     </div>
+
     <section class="panel" style="margin-bottom:19px">
       <div class="panel-head">
         <div>
@@ -2060,6 +2507,7 @@ function wealthView(){
       </div>
       ${holdingsView()}
     </section>
+
     <section class="panel">
       <div class="panel-head">
         <div>
@@ -2083,7 +2531,7 @@ function holdingDetailMarkup(h){
         <div class="eyebrow">${esc(t('asset'))} / ${esc(h.ticker)}</div>
         <h2 style="margin-top:9px">${esc(h.name)}</h2>
       </div>
-      <button class="detail-close" data-action="closeDrawer">×</button>
+      <button class="detail-close" data-action="closeDrawer" aria-label="${esc(t('close'))}">×</button>
     </div>
     <div class="ticker" style="display:grid;place-items:center;width:55px;height:55px;border-radius:15px;background:var(--soft);color:${esc(h.color||'#D9C6A3')};font-weight:800">${esc(h.ticker)}</div>
     <div class="eyebrow" style="margin-top:30px">${esc(t('marketValue'))}</div>
@@ -2091,7 +2539,15 @@ function holdingDetailMarkup(h){
     <div class="${gain>=0?'positive':''}" style="font-weight:700;margin-bottom:28px">
       ${gain>=0?'+':''}${money(gain)} (${gain>=0?'+':''}${percent(gainPct)})
     </div>
-    ${[[t('assetClass'),h.className],[t('units'),Number(h.units).toLocaleString(S.lang)],[t('unitPrice'),money(h.price)],[t('costBasis'),money(cost)],[t('marketValue'),money(value)],[t('gainLoss'),(gain>=0?'+':'')+money(gain)],[t('return'),(gainPct>=0?'+':'')+percent(gainPct)]].map(([label,value])=>`
+    ${[
+      [t('assetClass'),h.className],
+      [t('units'),Number(h.units).toLocaleString(S.lang)],
+      [t('unitPrice'),money(h.price)],
+      [t('costBasis'),money(cost)],
+      [t('marketValue'),money(value)],
+      [t('gainLoss'),(gain>=0?'+':'')+money(gain)],
+      [t('return'),(gainPct>=0?'+':'')+percent(gainPct)]
+    ].map(([label,value])=>`
       <div class="detail-line"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>
     `).join('')}
     <div class="notice">${esc(t('Data'))}</div>
@@ -2104,6 +2560,10 @@ function openHoldingDrawer(id){
   openDetailDrawer(holdingDetailMarkup(holding));
 }
 
+/* ============================================================
+   GOAL ACTIONS
+   ============================================================ */
+
 function showGoalForm(){
   if(S.page!=='wealth') navigate('wealth');
   const host=$('wealthFormHost');
@@ -2113,7 +2573,10 @@ function showGoalForm(){
   $('goalName')?.focus();
 }
 
-function cancelGoalForm(){ const host=$('wealthFormHost'); if(host) host.innerHTML=''; }
+function cancelGoalForm(){
+  const host=$('wealthFormHost');
+  if(host) host.innerHTML='';
+}
 
 function showContributionForm(goalId){
   if(S.page!=='wealth') navigate('wealth');
@@ -2124,7 +2587,10 @@ function showContributionForm(goalId){
   $('contributionAmount')?.focus();
 }
 
-function cancelContributionForm(){ const host=$('wealthFormHost'); if(host) host.innerHTML=''; }
+function cancelContributionForm(){
+  const host=$('wealthFormHost');
+  if(host) host.innerHTML='';
+}
 
 function showFormError(id,message){
   const target=$(id);
@@ -2166,6 +2632,10 @@ async function submitContribution(goalId){
   finally{ S.busy=false; }
 }
 
+/* ============================================================
+   PAYMENTS
+   ============================================================ */
+
 function paymentView(){
   const draft=S.draft||{};
   return `
@@ -2174,10 +2644,13 @@ function paymentView(){
       <section class="panel">
         <div class="steps">
           ${[[1,t('paymentDetails')],[2,t('reviewDetails')],[3,t('paymentSuccess')]]
-            .map(([number,label])=>`<span class="step ${S.step===number?'active':''}">${number}. ${esc(label)}</span>`).join('')}
+            .map(([number,label])=>`
+              <span class="step ${S.step===number?'active':''}">${number}. ${esc(label)}</span>
+            `).join('')}
         </div>
         ${S.step===1?paymentDetailsView(draft):S.step===2?paymentReviewView(draft):paymentSuccessView(draft)}
       </section>
+
       <section class="stack">
         <div class="panel">
           <div class="eyebrow">${esc(t('available'))}</div>
@@ -2187,10 +2660,13 @@ function paymentView(){
           <div class="eyebrow">${esc(t('account'))}</div>
           <div style="margin-top:9px">
             <strong>${esc(S.data.account.holder)}</strong>
-            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: ${esc(S.data.account.iban)}</div>
-            <div class="tiny" style="margin-top:10px; color:var(--burgundy); font-weight:700;">Contact finance: finance@hapoaiim.com</div>
+            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: Not assigned</div>
+            <div class="tiny" style="margin-top:10px; color:var(--burgundy); font-weight:700;">
+              Contact finance: finance@hapoaiim.com
+            </div>
           </div>
         </div>
+
         <div class="panel">
           <div class="panel-head">
             <h2>${esc(t('saved'))}</h2>
@@ -2253,7 +2729,14 @@ function paymentDetailsView(draft){
 function paymentReviewView(draft){
   return `
     <h2 style="margin-bottom:22px">${esc(t('review'))}</h2>
-    ${[[t('recipient'),draft.name],[t('iban'),draft.iban],[t('amount'),money(draft.amount)],[t('reference'),draft.ref||'—'],[t('timing'),draft.when==='schedule'?t('later'):t('now')],...(draft.when==='schedule'?[[t('date'),draft.date]]:[])].map(([label,value])=>`
+    ${[
+      [t('recipient'),draft.name],
+      [t('iban'),draft.iban],
+      [t('amount'),money(draft.amount)],
+      [t('reference'),draft.ref||'—'],
+      [t('timing'),draft.when==='schedule'?t('later'):t('now')],
+      ...(draft.when==='schedule'?[[t('date'),draft.date]]:[])
+    ].map(([label,value])=>`
       <div class="reviewline"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>
     `).join('')}
     <div class="row" style="margin-top:25px;justify-content:flex-start;flex-wrap:wrap">
@@ -2277,12 +2760,20 @@ finance@hapoaiim.com.
       <div class="money" style="font-size:36px">${money(draft.amount)}</div>
       <div class="muted tiny" style="margin:8px 0 25px">Attempted transfer amount</div>
       <div style="max-width:430px;margin:0 auto 25px;padding:20px;border-radius:12px;background:rgba(128,128,128,.08);text-align:left">
-        <div style="display:flex;justify-content:space-between;margin-bottom:14px"><span>Transfer status</span><strong style="color:#E05260">Declined</strong></div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:14px"><span>Funds transferred</span><strong>€0.00</strong></div>
-        <div style="display:flex;justify-content:space-between"><span>Balance affected</span><strong>No</strong></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+          <span>Transfer status</span><strong style="color:#E05260">Declined</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+          <span>Funds transferred</span><strong>€0.00</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span>Balance affected</span><strong>No</strong>
+        </div>
       </div>
       <div class="muted tiny" style="margin:12px 0 28px">Reference: ${esc(draft.resultRef||'—')}</div>
-      <p style="max-width:430px;margin:0 auto 25px;font-size:13px;opacity:.8">No money has been sent. Your account balance and portfolio value remain unchanged.</p>
+      <p style="max-width:430px;margin:0 auto 25px;font-size:13px;opacity:.8">
+        No money has been sent. Your account balance and portfolio value remain unchanged.
+      </p>
       <button class="btn" data-action="newPayment">${esc(t('newPayment'))}</button>
     </div>
   `;
@@ -2351,61 +2842,151 @@ async function confirmPayment(){
     const draft=S.draft;
     if(!draft) throw new Error('Payment details are missing.');
     if(!draft.requestId) draft.requestId=uuid();
-    const response=await api('transfer',draft);
-    S.data=response.state;
+    const result=await api('transfer',draft);
+    if(!result||result.status!=='declined') throw new Error('The server did not return a declined transfer.');
+    S.data=result.state;
+    S.draft.resultRef=result.ref;
+    S.draft.resultStatus='declined';
     S.step=3;
-    draft.resultRef=response.ref;
     render();
   }catch(error){
-    showFormError('paymentError',error.message);
-    if(button){ button.disabled=false; button.textContent=t('confirm'); }
+    console.error('Payment confirmation error:',error);
+    alert('Unable to display the transfer result: '+(error.message||String(error)));
   }finally{
     confirmBusy=false;
+    if(button&&button.isConnected){ button.disabled=false; button.textContent=t('confirm'); }
   }
 }
 
-function transactionsView(){
-  const all=S.data.txs||[];
-  const filtered=all.filter(tx=>{
-    if(S.filter!=='all'&&tx.dir!==S.filter) return false;
-    if(S.search){
-      const hay=(tx.who+' '+tx.title+' '+(tx.ref||'')+' '+(tx.iban||'')).toLowerCase();
-      if(!hay.includes(S.search.toLowerCase())) return false;
-    }
-    return true;
+function selectSavedPayee(id){
+  const payee=(S.data.payees||[]).find(p=>p.id===id);
+  if(!payee) return;
+  S.draft={name:payee.name,iban:payee.iban,amount:'',ref:'',when:'now',date:''};
+  S.step=1;
+  navigate('payments');
+}
+
+/* ============================================================
+   TRANSACTIONS
+   ============================================================ */
+
+function filteredTransactions(){
+  const search=S.search.trim().toLowerCase();
+  return (S.data.txs||[]).filter(tx=>{
+    const matchesDirection=S.filter==='all'||(S.filter==='in'&&tx.dir==='in')||(S.filter==='out'&&tx.dir==='out');
+    const searchable=[tx.id,tx.title,tx.who,tx.iban,tx.ref,tx.category,tx.status].join(' ').toLowerCase();
+    return matchesDirection&&(!search||searchable.includes(search));
   });
+}
+
+function transactionHistoryView(){
   return `
-    ${pageHead(t('history'),t('historySub'))}
+    ${pageHead(t('history'),t('historySub'),
+      `<button class="btn ghost" data-action="exportTransactions">↓ ${esc(t('export'))}</button>`)}
     <section class="panel">
       <div class="filterrow">
-        <input class="search" id="txSearch" placeholder="${esc(t('search'))}" value="${esc(S.search)}">
-        <select class="search" id="txFilter">
-          <option value="all" ${S.filter==='all'?'selected':''}>${esc(t('all'))}</option>
-          <option value="in" ${S.filter==='in'?'selected':''}>${esc(t('incoming'))}</option>
-          <option value="out" ${S.filter==='out'?'selected':''}>${esc(t('outgoing'))}</option>
+        <input class="search" id="transactionSearch" placeholder="${esc(t('search'))}" value="${esc(S.search)}" aria-label="${esc(t('search'))}">
+        <select id="transactionFilter" aria-label="${esc(t('all'))}">
+          ${[['all',t('all')],['in',t('incoming')],['out',t('outgoing')]].map(([value,label])=>`
+            <option value="${value}" ${S.filter===value?'selected':''}>${esc(label)}</option>
+          `).join('')}
         </select>
       </div>
-      <div class="row" style="margin-bottom:15px">
-        <span class="muted tiny">${filtered.length} ${t('transactions')}</span>
-        <button class="btn ghost small" data-action="exportCSV">${esc(t('export'))}</button>
-      </div>
-      ${transactionList(filtered, true)}
+      <div id="transactionResults">${transactionList(filteredTransactions(), true)}</div>
     </section>
   `;
 }
 
+function updateTransactionResults(){
+  const container=$('transactionResults');
+  if(container) container.innerHTML=transactionList(filteredTransactions(), true);
+}
+
+function csvSafe(value){
+  let s=String(value??'');
+  if(/^[\s]*[=+\-@]/.test(s)) s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+
+function exportTransactions(){
+  const transactions=S.data.txs||[];
+  const rows=[[
+    'Date','Transaction ID','Recipient / Sender','Description','Direction',
+    'Amount EUR','Status','Category','Payment Reference','IBAN'
+  ]];
+  transactions.forEach(tx=>{
+    rows.push([
+      fmtDate(tx.createdAt),tx.id||'',tx.who||'',tx.title||'',tx.dir||'',
+      tx.amount||0,tx.status||'',tx.category||'',tx.ref||'',tx.iban||''
+    ]);
+  });
+  const csv='\uFEFF'+rows.map(r=>r.map(csvSafe).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url; link.download='Bank-transactions.csv';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(t('export'));
+}
+
+function transactionDetailMarkup(tx){
+  const incoming=tx.dir==='in';
+  return `
+    <div class="detail-top">
+      <div>
+        <div class="eyebrow">${esc(t('details'))}</div>
+        <h2 style="margin-top:8px">${esc(tx.title||t('paymentType'))}</h2>
+      </div>
+      <button class="detail-close" data-action="closeDrawer" aria-label="${esc(t('close'))}">×</button>
+    </div>
+    <div class="eyebrow">${esc(t('amount'))}</div>
+    <div class="detail-value ${incoming?'positive':''}">${incoming?'+':'−'}${money(tx.amount)}</div>
+    <div style="margin-bottom:30px">
+      <span class="tag ${tx.status==='scheduled'?'scheduled':''}">${esc(t(tx.status||'posted'))}</span>
+    </div>
+    ${[
+      [t('recipient'),tx.who||'—'],
+      [t('transactionDate'),fmtDate(tx.createdAt)],
+      [t('transactionId'),tx.id||'—'],
+      [t('category'),tx.category||'—'],
+      [t('status'),t(tx.status||'posted')],
+      [t('reference'),tx.ref||'—'],
+      [t('iban'),tx.iban||'—'],
+      ...(tx.scheduledDate?[[t('date'),tx.scheduledDate]]:[])
+    ].map(([label,value])=>`
+      <div class="detail-line"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>
+    `).join('')}
+    <div class="notice">${esc(t('paymentNote'))}</div>
+  `;
+}
+
+function openTransactionDrawer(index){
+  const tx=(S.data.txs||[])[index];
+  if(!tx) return;
+  openDetailDrawer(transactionDetailMarkup(tx));
+}
+
+/* ============================================================
+   BENEFICIARIES
+   ============================================================ */
+
 function beneficiariesView(){
   const payees=S.data.payees||[];
   return `
-    ${pageHead(t('saved'),t('savedSub'),`<button class="btn" data-page="payments">+ ${esc(t('send'))}</button>`)}
+    ${pageHead(t('saved'),t('savedSub'),
+      `<button class="btn" data-page="payments">+ ${esc(t('send'))}</button>`)}
     <section class="panel">
       ${payees.length?payees.map(p=>`
         <div class="payee">
-          <div>
-            <strong>${esc(p.name)}</strong>
-            <small>${esc(p.iban)}</small>
+          <div class="row" style="justify-content:flex-start;min-width:0">
+            <div class="avatar">${esc((p.name||'DB').split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase())}</div>
+            <div style="min-width:0">
+              <strong>${esc(p.name)}</strong>
+              <small>${esc(p.iban)}</small>
+            </div>
           </div>
-          <div class="row" style="gap:7px">
+          <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
             <button class="btn ghost small" data-select-payee="${esc(p.id)}">${esc(t('pay'))}</button>
             <button class="btn ghost small" data-remove-payee="${esc(p.id)}">${esc(t('remove'))}</button>
           </div>
@@ -2415,56 +2996,102 @@ function beneficiariesView(){
   `;
 }
 
+async function removeBeneficiary(id){
+  if(S.busy) return;
+  const payee=(S.data.payees||[]).find(p=>p.id===id);
+  if(!payee) return;
+  if(!confirm(`Remove beneficiary "${payee.name}"?`)) return;
+  S.busy=true;
+  try{
+    const response=await api('removePayee',{id});
+    S.data=response.state; render(); toast('Beneficiary removed.');
+  }catch(error){ toast(error.message); }
+  finally{ S.busy=false; }
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+
 function cardsView(){
   const card=S.data.card||{};
-  const digits='•••• •••• •••• '+(card.last4||'0000');
   return `
     ${pageHead(t('cardTitle'),t('cardSub'))}
-    <section class="panel" style="max-width:600px">
-      <div class="bankcard">
-        <div class="row">
-          <div class="eyebrow" style="color:#D9C6A3">HAPOALIM PRIVATE</div>
-          <div style="font-size:23px">◈</div>
-        </div>
-        <div class="digits">${digits}</div>
-        <div class="row">
+    <div class="grid two">
+      <section class="panel">
+        <div class="bankcard">
+          <div class="row">
+            <strong style="font-family:var(--display);font-size:19px">HAPOALIM BANK</strong>
+            <span style="color:var(--champagne)">PRIVATE</span>
+          </div>
           <div>
-            <div class="tiny" style="color:#C2B7BD">CARD HOLDER</div>
-            <strong style="font-size:12px">${esc(card.holder||'')}</strong>
+            <div class="eyebrow" style="color:#C7BBC1;margin-bottom:10px">VIRTUAL CARD</div>
+            <div class="digits">•••• •••• •••• ${esc(card.last4||'0000')}</div>
           </div>
-          <div style="text-align:right">
-            <div class="tiny" style="color:#C2B7BD">EXPIRES</div>
-            <strong style="font-size:12px">${esc(card.expiry||'')}</strong>
+          <div class="row">
+            <div>
+              <div class="tiny" style="color:#C7BBC1">CARD HOLDER</div>
+              <strong>${esc(card.holder||'PRIVATE CLIENT')}</strong>
+            </div>
+            <div>
+              <div class="tiny" style="color:#C7BBC1">EXPIRES</div>
+              <strong>${esc(card.expiry||'—')}</strong>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="divider"></div>
-      <div class="row">
-        <div>
-          <div class="eyebrow">${esc(t('cardStatus'))}</div>
-          <span class="tag ${card.frozen?'scheduled':''}">${card.frozen?esc(t('frozen')):esc(t('active'))}</span>
+        <div class="notice">${esc(t('cardNotice'))}</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>${esc(t('cardStatus'))}</h2>
+          <span class="tag ${card.frozen?'scheduled':''}">${esc(card.frozen?t('frozen'):t('active'))}</span>
         </div>
-        <button class="btn ghost" data-action="toggleCard">${card.frozen?esc(t('unfreeze')):esc(t('freeze'))}</button>
-      </div>
-      <div class="notice">${esc(t('cardNotice'))}</div>
-    </section>
+        <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(card.holder||'—')}</strong></div>
+        <div class="reviewline"><span>Card number</span><strong>•••• ${esc(card.last4||'0000')}</strong></div>
+        <div class="reviewline"><span>Expiry</span><strong>${esc(card.expiry||'—')}</strong></div>
+        <button class="btn" data-action="toggleCard" style="margin-top:25px;width:100%">
+          ${esc(card.frozen?t('unfreeze'):t('freeze'))}
+        </button>
+      </section>
+    </div>
   `;
 }
 
+async function toggleCardFreeze(){
+  if(S.busy) return;
+  const frozen=!Boolean(S.data.card.frozen);
+  S.busy=true;
+  try{
+    const response=await api('freezeCard',{frozen});
+    S.data=response.state; render();
+    toast(frozen?'Card frozen.':'Card activated.');
+  }catch(error){ toast(error.message); }
+  finally{ S.busy=false; }
+}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+
 function notificationsView(){
-  const list=S.data.notifications||[];
+  const items=S.data.notifications||[];
   return `
-    ${pageHead(t('inbox'),t('inboxSub'),list.some(n=>!n.read)?`<button class="btn ghost" data-action="markAllRead">${esc(t('readAll'))}</button>`:'')}
+    ${pageHead(t('inbox'),t('inboxSub'),
+      `<button class="btn ghost" data-action="markNotificationsRead">${esc(t('readAll'))}</button>`)}
     <section class="panel">
-      ${list.length?list.map(n=>`
-        <div class="payee" style="${n.read?'opacity:.6':''}">
-          <div style="flex:1;min-width:0">
-            <strong>${esc(n.title)}</strong>
-            <small>${esc(n.body)}</small>
-            <div class="tiny" style="color:var(--sub);margin-top:5px">${fmtDate(n.createdAt)}</div>
+      ${items.length?items.map(item=>`
+        <div class="tx">
+          <div class="txicon" style="color:${item.read?'var(--sub)':'var(--burgundy)'}">♢</div>
+          <div class="txbody">
+            <strong>${esc(item.title||'Notification')}</strong>
+            <div class="tiny muted" style="margin-top:5px">${esc(item.body||'')}</div>
+            <small>${fmtDate(item.createdAt)}</small>
           </div>
-          ${!n.read?'<span class="tag">NEW</span>':''}
-          <button class="tx-delete" data-delete-notif="${esc(n.id)}">×</button>
+          ${item.read?'':'<span class="tag">NEW</span>'}
+          <button class="tx-delete" type="button"
+            data-delete-notif="${esc(item.id)}"
+            title="Delete notification"
+            aria-label="Delete notification">×</button>
         </div>
       `).join(''):`<div class="empty">${esc(t('noNotifications'))}</div>`}
       <div class="notice">${esc(t('notificationNotice'))}</div>
@@ -2472,332 +3099,453 @@ function notificationsView(){
   `;
 }
 
+async function markNotificationsRead(){
+  if(S.busy) return;
+  S.busy=true;
+  try{
+    const response=await api('markNotifsRead');
+    S.data=response.state; render();
+    toast('Notifications marked as read.');
+  }catch(error){ toast(error.message); }
+  finally{ S.busy=false; }
+}
+
+async function deleteNotification(id){
+  if(S.busy) return;
+  S.busy=true;
+  try{
+    const response=await api('deleteNotification',{id});
+    S.data=response.state;
+    render();
+    toast('Notification deleted.');
+  }catch(error){
+    toast(error.message);
+  }finally{
+    S.busy=false;
+  }
+}
+
+async function deleteTransaction(id){
+  if(S.busy) return;
+  if(!confirm('Delete this transaction? This cannot be undone.')) return;
+  S.busy=true;
+  try{
+    const response=await api('deleteTransaction',{id});
+    S.data=response.state;
+    closeDetailDrawer();
+    render();
+    toast('Transaction deleted.');
+  }catch(error){
+    toast(error.message);
+  }finally{
+    S.busy=false;
+  }
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+
 function settingsView(){
+  const d=S.data;
+  const session=d.session||{};
   return `
     ${pageHead(t('profile'),t('profileSub'))}
-    <section class="panel" style="max-width:600px">
-      <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(S.data.account.holder)}</strong></div>
-      <div class="reviewline"><span>IBAN</span><strong>${esc(S.data.account.iban)}</strong></div>
-      <div class="reviewline"><span>Email</span><strong>${esc(S.data.account.email)}</strong></div>
-      <div class="reviewline"><span>${esc(t('currency'))}</span><strong>EUR</strong></div>
-      <div class="reviewline"><span>${esc(t('language'))}</span><strong>${S.lang.toUpperCase()}</strong></div>
-      <div class="reviewline"><span>${esc(t('theme'))}</span><strong>${S.theme==='dark'?'Dark':'Light'}</strong></div>
-      <div style="margin-top:25px">
-        <button class="btn ghost" data-action="logout" style="width:100%">${esc(t('logout'))}</button>
-      </div>
-    </section>
-  `;
-}
-
-function transactionDetailMarkup(tx){
-  const incoming=tx.dir==='in';
-  return `
-    <div class="detail-top">
-      <div>
-        <div class="eyebrow">${esc(t('details'))}</div>
-        <h2 style="margin-top:9px">${esc(tx.title||'Transfer')}</h2>
-      </div>
-      <button class="detail-close" data-action="closeDrawer">×</button>
+    <div class="grid two">
+      <section class="panel">
+        <div class="panel-head"><h2>${esc(t('account'))}</h2></div>
+        <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(d.account.holder)}</strong></div>
+        <div class="reviewline"><span>IBAN</span><strong>Not assigned</strong></div>
+        <div class="reviewline">
+          <span>Contact Finance</span>
+          <strong style="color:var(--burgundy)">finance@hapoaiim.com</strong>
+        </div>
+        <div class="reviewline"><span>${esc(t('currency'))}</span><strong>EUR</strong></div>
+        <div class="reviewline"><span>${esc(t('session'))}</span><strong>${esc(session.username||'User')}</strong></div>
+        <button class="btn ghost" data-action="copyIBAN" style="margin-top:23px">${esc(t('copy'))}</button>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>${esc(t('settings'))}</h2></div>
+        <div class="reviewline"><span>${esc(t('language'))}</span><strong>${esc(S.lang.toUpperCase())}</strong></div>
+        <div class="reviewline"><span>${esc(t('theme'))}</span><strong>${S.theme==='dark'?'Dark':'Light'}</strong></div>
+        <div class="reviewline"><span>${esc(t('trainingEdition'))}</span><strong>Private Wealth</strong></div>
+        <button class="btn ghost" data-action="theme" style="margin-top:23px">${esc(t('theme'))}</button>
+        <button class="btn ghost" data-action="logout" style="margin-top:12px;margin-left:8px">${esc(t('logout'))}</button>
+      </section>
     </div>
-    <div class="txicon" style="width:55px;height:55px;margin-bottom:30px">${incoming?'↙':'↗'}</div>
-    <div class="eyebrow">${esc(t('amount'))}</div>
-    <div class="detail-value ${incoming?'positive':''}">${incoming?'+':'−'}${money(tx.amount)}</div>
-    ${[[t('status'),tx.status||'posted'],[t('recipient'),tx.who||'—'],[t('iban'),tx.iban||'—'],[t('reference'),tx.ref||'—'],[t('category'),tx.category||'Transfer'],[t('transactionDate'),fmtDate(tx.createdAt)],[t('transactionId'),tx.id],...(tx.declineReason?[['Note',tx.declineReason]]:[])].map(([label,value])=>`
-      <div class="detail-line"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>
-    `).join('')}
+    <div class="notice">${esc(t('simulation'))}</div>
   `;
 }
 
-function openDetailDrawer(markup){
-  closeDrawer();
-  const backdrop=document.createElement('div');
-  backdrop.className='detail-backdrop';
-  backdrop.innerHTML=`<div class="detail-drawer">${markup}</div>`;
-  backdrop.addEventListener('click',e=>{ if(e.target===backdrop) closeDrawer(); });
-  document.body.appendChild(backdrop);
-}
+/* ============================================================
+   RENDER
+   ============================================================ */
 
-function closeDrawer(){ document.querySelectorAll('.detail-backdrop').forEach(el=>el.remove()); }
+
+function currentView(){
+  switch(S.page){
+    case 'overview': return dashboardView();
+    case 'wealth': return wealthView();
+    case 'payments': return paymentView();
+    case 'transactions': return transactionsView();
+    case 'beneficiaries': return beneficiariesView();
+    case 'cards': return cardsView();
+    case 'notifications': return notificationsView();
+    case 'settings': return settingsView();
+    default: return dashboardView();
+  }
+}
 
 function render(){
   if(!S.token||!S.data){
     app.innerHTML=loginView();
-    bindLogin();
-  }else{
-    app.innerHTML=shellView();
-    const main=$('main');
-    if(!main) return;
-    switch(S.page){
-      case 'overview': main.innerHTML=dashboardView(); drawSpendingChart(); bindMainEvents(); break;
-      case 'wealth': main.innerHTML=wealthView(); renderPerformanceChart(); bindMainEvents(); break;
-      case 'payments': main.innerHTML=paymentView(); bindPaymentEvents(); bindMainEvents(); break;
-      case 'transactions': main.innerHTML=transactionsView(); bindTransactionEvents(); bindMainEvents(); break;
-      case 'beneficiaries': main.innerHTML=beneficiariesView(); bindMainEvents(); break;
-      case 'cards': main.innerHTML=cardsView(); bindMainEvents(); break;
-      case 'notifications': main.innerHTML=notificationsView(); bindMainEvents(); break;
-      case 'settings': main.innerHTML=settingsView(); bindMainEvents(); break;
-    }
-    bindShellEvents();
+    $('loginForm')?.addEventListener('submit',handleLogin);
+    return;
   }
+
+  app.innerHTML=shellView();
+  const main=$('main');
+  if(main) main.innerHTML=currentView();
+
+  if(S.page==='overview'){
+    drawSpendingChart();
+    const allocationHost=$('dashboardAllocation');
+    if(allocationHost) allocationHost.innerHTML=allocationView(true);
+  }
+  if(S.page==='wealth') renderPerformanceChart();
+
+  wireEvents();
 }
 
-function navigate(page){
-  S.page=page;
-  S.step=1;
-  S.draft=null;
-  render();
-}
-
-function bindLogin(){
-  $('loginForm')?.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const username=$('username').value;
-    const password=$('password').value;
-    const errorBox=$('loginError');
-    if(errorBox) errorBox.innerHTML='';
-    try{
-      const response=await api('login',{username,password});
-      S.token=response.token;
-      S.data=await api('getState');
-      render();
-    }catch(error){
-      if(errorBox) errorBox.innerHTML=`<div class="error">${esc(error.message)}</div>`;
-    }
+function wireEvents(){
+  document.querySelectorAll('[data-page]').forEach(button=>{
+    button.addEventListener('click',()=>navigate(button.dataset.page));
   });
 
-  document.querySelectorAll('[data-action="theme"]').forEach(btn=>{
-    btn.onclick=()=>{
-      S.theme=S.theme==='dark'?'light':'dark';
-      document.documentElement.dataset.theme=S.theme;
-      localStorage.setItem('hap_theme',S.theme);
-      render();
-    };
+  document.querySelectorAll('[data-action="theme"]').forEach(button=>{
+    button.addEventListener('click',toggleTheme);
   });
 
-  $('language')?.addEventListener('change',e=>{
-    S.lang=e.target.value;
+  document.querySelectorAll('[data-action="logout"]').forEach(button=>{
+    button.addEventListener('click',handleLogout);
+  });
+
+  $('language')?.addEventListener('change',event=>{
+    S.lang=event.target.value;
     localStorage.setItem('hap_lang',S.lang);
     document.documentElement.lang=S.lang;
     render();
   });
-}
 
-function bindShellEvents(){
-  document.querySelectorAll('[data-page]').forEach(btn=>{
-    btn.onclick=()=>navigate(btn.dataset.page);
-  });
-  document.querySelectorAll('[data-action="theme"]').forEach(btn=>{
-    btn.onclick=()=>{
-      S.theme=S.theme==='dark'?'light':'dark';
-      document.documentElement.dataset.theme=S.theme;
-      localStorage.setItem('hap_theme',S.theme);
+  document.querySelectorAll('[data-period]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      S.period=button.dataset.period;
       render();
-    };
+    });
   });
-  $('language')?.addEventListener('change',e=>{
-    S.lang=e.target.value;
-    localStorage.setItem('hap_lang',S.lang);
-    document.documentElement.lang=S.lang;
-    render();
-  });
-  document.querySelectorAll('[data-action="logout"]').forEach(btn=>{
-    btn.onclick=async()=>{
-      await api('logout');
-      S.token='';
-      S.data=null;
-      render();
-    };
-  });
-}
 
-function bindMainEvents(){
-  document.querySelectorAll('[data-page]').forEach(btn=>{
-    btn.onclick=()=>navigate(btn.dataset.page);
+  document.querySelectorAll('[data-wealth-period]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      S.wealthPeriod=button.dataset.wealthPeriod;
+      render();
+    });
   });
-  document.querySelectorAll('[data-period]').forEach(btn=>{
-    btn.onclick=()=>{ S.period=btn.dataset.period; render(); };
+
+  document.querySelectorAll('[data-tx-index]').forEach(element=>{
+    element.addEventListener('click',event=>{
+      if(event.target.closest('[data-delete-tx]')) return;
+      openTransactionDrawer(element.dataset.txIndex);
+    });
+    element.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();
+        openTransactionDrawer(element.dataset.txIndex);
+      }
+    });
   });
-  document.querySelectorAll('[data-wealth-period]').forEach(btn=>{
-    btn.onclick=()=>{ S.wealthPeriod=btn.dataset.wealthPeriod; render(); };
-  });
-  document.querySelectorAll('[data-holding]').forEach(el=>{
-    el.onclick=()=>openHoldingDrawer(el.dataset.holding);
-  });
-  document.querySelectorAll('[data-tx-index]').forEach(el=>{
-    el.onclick=e=>{
-      if(e.target.closest('[data-delete-tx]')) return;
-      const index=Number(el.dataset.txIndex);
-      const tx=(S.data.txs||[])[index];
-      if(tx) openDetailDrawer(transactionDetailMarkup(tx));
-    };
-  });
-  document.querySelectorAll('[data-delete-tx]').forEach(btn=>{
-    btn.onclick=async e=>{
-      e.stopPropagation();
-      const id=btn.dataset.deleteTx;
+
+  document.querySelectorAll('[data-delete-tx]').forEach(button=>{
+    button.addEventListener('click',async event=>{
+      event.stopPropagation();
+      if(S.busy) return;
+      if(!confirm('Delete this transaction?')) return;
+      S.busy=true;
       try{
-        const response=await api('deleteTransaction',{id});
+        const response=await api('deleteTransaction',{id:button.dataset.deleteTx});
         S.data=response.state;
         render();
         toast('Transaction deleted.');
       }catch(error){ toast(error.message); }
-    };
+      finally{ S.busy=false; }
+    });
   });
-  document.querySelectorAll('[data-action="closeDrawer"]').forEach(btn=>{
-    btn.onclick=closeDrawer;
+
+  document.querySelectorAll('[data-holding]').forEach(element=>{
+    element.addEventListener('click',()=>openHoldingDrawer(element.dataset.holding));
+    element.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();
+        openHoldingDrawer(element.dataset.holding);
+      }
+    });
   });
-  document.querySelectorAll('[data-action="showGoalForm"]').forEach(btn=>{
-    btn.onclick=showGoalForm;
+
+  document.querySelectorAll('[data-action="showGoalForm"]').forEach(button=>{
+    button.addEventListener('click',showGoalForm);
   });
-  document.querySelectorAll('[data-action="cancelGoal"]').forEach(btn=>{
-    btn.onclick=cancelGoalForm;
+
+  document.querySelectorAll('[data-action="cancelGoal"]').forEach(button=>{
+    button.addEventListener('click',cancelGoalForm);
   });
-  document.querySelectorAll('[data-contribute-goal]').forEach(btn=>{
-    btn.onclick=()=>showContributionForm(btn.dataset.contributeGoal);
+
+  document.querySelectorAll('[data-contribute-goal]').forEach(button=>{
+    button.addEventListener('click',()=>showContributionForm(button.dataset.contributeGoal));
   });
-  document.querySelectorAll('[data-action="cancelContribution"]').forEach(btn=>{
-    btn.onclick=cancelContributionForm;
+
+  document.querySelectorAll('[data-action="cancelContribution"]').forEach(button=>{
+    button.addEventListener('click',cancelContributionForm);
   });
-  $('createGoalForm')?.addEventListener('submit',e=>{
-    e.preventDefault();
+
+  $('createGoalForm')?.addEventListener('submit',event=>{
+    event.preventDefault();
     submitCreateGoal();
   });
-  $('contributeGoalForm')?.addEventListener('submit',e=>{
-    e.preventDefault();
-    submitContribution(e.target.dataset.goalId);
+
+  $('contributeGoalForm')?.addEventListener('submit',event=>{
+    event.preventDefault();
+    submitContribution(event.target.dataset.goalId);
   });
-  document.querySelectorAll('[data-select-payee]').forEach(btn=>{
-    btn.onclick=()=>{
-      const payee=(S.data.payees||[]).find(p=>p.id===btn.dataset.selectPayee);
+
+  $('paymentDetailsForm')?.addEventListener('submit',event=>{
+    event.preventDefault();
+    submitPaymentDetails();
+  });
+
+  $('paymentWhen')?.addEventListener('change',event=>{
+    const field=$('scheduleField');
+    if(field) field.classList.toggle('hidden',event.target.value!=='schedule');
+  });
+
+  document.querySelectorAll('[data-action="paymentBack"]').forEach(button=>{
+    button.addEventListener('click',paymentBack);
+  });
+
+  document.querySelectorAll('[data-action="confirmPayment"]').forEach(button=>{
+    button.addEventListener('click',confirmPayment);
+  });
+
+  document.querySelectorAll('[data-action="newPayment"]').forEach(button=>{
+    button.addEventListener('click',newPayment);
+  });
+
+  document.querySelectorAll('[data-select-payee]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const payee=(S.data.payees||[]).find(p=>p.id===button.dataset.selectPayee);
       if(!payee) return;
       S.draft={name:payee.name,iban:payee.iban,when:'now'};
       S.step=1;
       navigate('payments');
-    };
+    });
   });
-  document.querySelectorAll('[data-remove-payee]').forEach(btn=>{
-    btn.onclick=async()=>{
+
+  document.querySelectorAll('[data-remove-payee]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      if(S.busy) return;
+      if(!confirm('Remove this beneficiary?')) return;
+      S.busy=true;
       try{
-        const response=await api('removePayee',{id:btn.dataset.removePayee});
+        const response=await api('removePayee',{id:button.dataset.removePayee});
         S.data=response.state;
         render();
         toast('Beneficiary removed.');
       }catch(error){ toast(error.message); }
-    };
+      finally{ S.busy=false; }
+    });
   });
-  document.querySelectorAll('[data-action="toggleCard"]').forEach(btn=>{
-    btn.onclick=async()=>{
+
+  $('transactionSearch')?.addEventListener('input',event=>{
+    S.search=event.target.value;
+    const main=$('main');
+    if(main&&S.page==='transactions'){
+      const cursor=event.target.selectionStart;
+      main.innerHTML=transactionsView();
+      wireEvents();
+      const input=$('transactionSearch');
+      if(input){ input.focus(); input.setSelectionRange(cursor,cursor); }
+    }
+  });
+
+  $('transactionFilter')?.addEventListener('change',event=>{
+    S.filter=event.target.value;
+    render();
+  });
+
+  document.querySelectorAll('[data-action="export"]').forEach(button=>{
+    button.addEventListener('click',exportCsv);
+  });
+
+  document.querySelectorAll('[data-action="toggleCard"]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      if(S.busy) return;
+      S.busy=true;
       try{
         const response=await api('freezeCard',{frozen:!S.data.card.frozen});
         S.data=response.state;
         render();
+        toast(S.data.card.frozen?'Card frozen.':'Card unfrozen.');
       }catch(error){ toast(error.message); }
-    };
+      finally{ S.busy=false; }
+    });
   });
-  document.querySelectorAll('[data-action="markAllRead"]').forEach(btn=>{
-    btn.onclick=async()=>{
+
+  document.querySelectorAll('[data-action="readNotifs"]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      if(S.busy) return;
+      S.busy=true;
       try{
         const response=await api('markNotifsRead');
         S.data=response.state;
         render();
       }catch(error){ toast(error.message); }
-    };
+      finally{ S.busy=false; }
+    });
   });
-  document.querySelectorAll('[data-delete-notif]').forEach(btn=>{
-    btn.onclick=async e=>{
-      e.stopPropagation();
+
+  document.querySelectorAll('[data-delete-notif]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      if(S.busy) return;
+      S.busy=true;
       try{
-        const response=await api('deleteNotification',{id:btn.dataset.deleteNotif});
+        const response=await api('deleteNotification',{id:button.dataset.deleteNotif});
         S.data=response.state;
         render();
-        toast('Notification deleted.');
       }catch(error){ toast(error.message); }
-    };
+      finally{ S.busy=false; }
+    });
   });
-  document.querySelectorAll('[data-action="exportCSV"]').forEach(btn=>{
-    btn.onclick=()=>{
-      const txs=S.data.txs||[];
-      if(!txs.length){ toast('No transactions to export.'); return; }
-      const headers=['ID','Date','Title','Counterparty','Amount','Direction','Status','Category','IBAN','Reference'];
-      const rows=txs.map(tx=>[
-        tx.id,
-        fmtDate(tx.createdAt),
-        tx.title||'',
-        tx.who||'',
-        Number(tx.amount||0).toFixed(2),
-        tx.dir==='in'?'Incoming':'Outgoing',
-        tx.status||'posted',
-        tx.category||'Transfer',
-        tx.iban||'',
-        tx.ref||''
-      ]);
-      const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
-      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');
-      a.href=url;
-      a.download=`hap_transactions_${new Date().toISOString().slice(0,10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      toast('Transactions exported.');
-    };
+
+  document.querySelectorAll('[data-action="copyIban"]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText('DE37202208000047844657');
+        toast(t('copied'));
+      }catch(error){ toast('Copy failed.'); }
+    });
   });
-  document.querySelectorAll('[data-action="closeDrawer"]').forEach(btn=>{
-    btn.onclick=closeDrawer;
+
+  document.querySelectorAll('[data-action="closeDrawer"]').forEach(button=>{
+    button.addEventListener('click',closeDetailDrawer);
   });
-  document.querySelectorAll('[data-action="newPayment"]').forEach(btn=>{
-    btn.onclick=newPayment;
-  });
-  document.querySelectorAll('[data-action="paymentBack"]').forEach(btn=>{
-    btn.onclick=paymentBack;
-  });
-  document.querySelectorAll('[data-action="confirmPayment"]').forEach(btn=>{
-    btn.onclick=confirmPayment;
-  });
+
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape') closeDetailDrawer();
+  },{once:false});
 }
 
-function bindPaymentEvents(){
-  $('paymentWhen')?.addEventListener('change',e=>{
-    const field=$('scheduleField');
-    if(field) field.classList.toggle('hidden',e.target.value!=='schedule');
-  });
-  $('paymentDetailsForm')?.addEventListener('submit',e=>{
-    e.preventDefault();
-    submitPaymentDetails();
-  });
+/* ============================================================
+   CSV EXPORT
+   ============================================================ */
+
+function exportCsv(){
+  const items=S.data.txs||[];
+  const header=['id','date','title','who','iban','direction','amount','currency','status','category','reference'];
+  const rows=items.map(tx=>[
+    tx.id,
+    new Date(tx.createdAt).toISOString(),
+    tx.title||'',
+    tx.who||'',
+    tx.iban||'',
+    tx.dir||'',
+    String(tx.amount||0),
+    tx.currency||'EUR',
+    tx.status||'posted',
+    tx.category||'',
+    tx.ref||''
+  ]);
+  const csv=[header,...rows].map(row=>
+    row.map(cell=>`"${String(cell).replace(/"/g,'""')}"`).join(',')
+  ).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=`hapoalim-transactions-${todayLocalISO()}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  toast('CSV exported.');
 }
 
-function bindTransactionEvents(){
-  $('txSearch')?.addEventListener('input',e=>{
-    S.search=e.target.value;
-    render();
-  });
-  $('txFilter')?.addEventListener('change',e=>{
-    S.filter=e.target.value;
-    render();
-  });
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
+function navigate(page){
+  if(!S.data) return;
+  S.page=page;
+  S.step=page==='payments'?S.step:1;
+  render();
 }
 
-async function init(){
+function toggleTheme(){
+  S.theme=S.theme==='dark'?'light':'dark';
+  localStorage.setItem('hap_theme',S.theme);
   document.documentElement.dataset.theme=S.theme;
-  document.documentElement.lang=S.lang;
+  render();
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+
+async function handleLogin(event){
+  event.preventDefault();
+  const errorBox=$('loginError');
+  if(errorBox) errorBox.innerHTML='';
+  const username=$('username')?.value||'';
+  const password=$('password')?.value||'';
+  try{
+    const response=await api('login',{username,password});
+    S.token=response.token;
+    S.data=await api('getState');
+    S.page='overview';
+    render();
+  }catch(error){
+    if(errorBox) errorBox.innerHTML=`<div class="error">${esc(error.message)}</div>`;
+  }
+}
+
+async function handleLogout(){
+  try{
+    await api('logout');
+  }catch(error){}
+  S.token='';
+  S.data=null;
+  S.page='overview';
+  render();
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+
+async function boot(){
   if(S.token){
     try{
       S.data=await api('getState');
       render();
+      return;
     }catch(error){
       S.token='';
-      S.data=null;
-      render();
+      sessionStorage.removeItem('hap_token');
     }
-  }else{
-    render();
   }
+  render();
 }
 
-init();
+boot();
+
 </script>
 </body>
 </html>
