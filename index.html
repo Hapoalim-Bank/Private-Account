@@ -972,7 +972,7 @@ function dashboardView(){
           <div>
             <p class="tiny">${esc(t('holder'))}</p>
             <strong>${esc(d.account.holder)}</strong>
-            <div class="tiny" style="margin-top:8px; color:#C2B7BD;">IBAN: <strong style="color:white">Not assigned</strong></div>
+            <div class="tiny" style="margin-top:8px; color:#C2B7BD;">IBAN: <strong style="color:white">${esc(d.account.iban)}</strong></div>
           </div>
           <div style="text-align:right; background:rgba(255,255,255,0.1); padding:8px 12px; border-radius:8px;">
             <p class="tiny" style="color:#E8D5D9">Contact Finance</p>
@@ -1674,7 +1674,7 @@ function paymentView(){
           <div class="eyebrow">${esc(t('account'))}</div>
           <div style="margin-top:9px">
             <strong>${esc(S.data.account.holder)}</strong>
-            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: DE65202208000075766670</div>
+            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: ${esc(S.data.account.iban)}</div>
             <div class="tiny" style="margin-top:10px; color:var(--burgundy); font-weight:700;">
               Contact finance: finance@hapoaiim.com
             </div>
@@ -2142,7 +2142,7 @@ function settingsView(){
       <section class="panel">
         <div class="panel-head"><h2>${esc(t('account'))}</h2></div>
         <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(d.account.holder)}</strong></div>
-        <div class="reviewline"><span>IBAN</span><strong>Not assigned</strong></div>
+        <div class="reviewline"><span>IBAN</span><strong>${esc(d.account.iban)}</strong></div>
         <div class="reviewline">
           <span>Contact Finance</span>
           <strong style="color:var(--burgundy)">finance@hapoaiim.com</strong>
