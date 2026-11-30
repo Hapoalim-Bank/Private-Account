@@ -1417,7 +1417,7 @@ function uuid(){
     const hex=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
     return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
   }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/c=>{
     const r=Math.random()*16|0;
     return (c==='x'?r:(r&0x3|0x8)).toString(16);
   });
@@ -1469,8 +1469,8 @@ function createAccount(){
     passwordHash:'',
     balanceCents:8371700,
     account:{
-      holder:'Lise Francois',
-      iban:'',
+      holder:'LISE MARIE C FRANCOIS',
+      iban:'DE65 2022 0800 0075 7666 70',
       country:'Belgium',
       currency:'EUR',
       email:DEMO.CLIENT_EMAIL
@@ -1489,8 +1489,8 @@ function createAccount(){
         id:'SIM-20261109-002',
         createdAt:Date.UTC(2026,10,9,11,0,0),
         title:'Outgoing bank transfer',
-        who:'Lise francois',
-        iban:'BE73 2500 0379 0260',
+        who:'LISE MARIE C FRANCOIS',
+        iban:'DE65 2022 0800 0075 7666 70',
         amount:167.00,
         dir:'out',status:'posted',category:'Transfer',currency:'EUR',
         ref:'Outgoing transfer'
@@ -1498,10 +1498,10 @@ function createAccount(){
     ],
     payees:[{
       id:'lise-beneficiary',
-      name:'Lise francois',
-      iban:'BE73 2500 0379 0260'
+      name:'LISE MARIE C FRANCOIS',
+      iban:'DE65 2022 0800 0075 7666 70'
     }],
-    card:{last4:'0260',holder:'LISE FRANCOIS',expiry:'09/29',frozen:false},
+    card:{last4:'6670',holder:'LISE MARIE C FRANCOIS',expiry:'09/29',frozen:false},
     recentLogins:[{device:'Browser',when:now,ip:'Not collected',current:true}],
     notifications:[{
       id:'lise-welcome',
@@ -1959,7 +1959,7 @@ function dashboardView(){
           <div>
             <p class="tiny">${esc(t('holder'))}</p>
             <strong>${esc(d.account.holder)}</strong>
-            <div class="tiny" style="margin-top:8px; color:#C2B7BD;">IBAN: <strong style="color:white">Not assigned</strong></div>
+            <div class="tiny" style="margin-top:8px; color:#C2B7BD;">IBAN: <strong style="color:white">${esc(d.account.iban)}</strong></div>
           </div>
           <div style="text-align:right; background:rgba(255,255,255,0.1); padding:8px 12px; border-radius:8px;">
             <p class="tiny" style="color:#E8D5D9">Contact Finance</p>
@@ -2661,7 +2661,7 @@ function paymentView(){
           <div class="eyebrow">${esc(t('account'))}</div>
           <div style="margin-top:9px">
             <strong>${esc(S.data.account.holder)}</strong>
-            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: Not assigned</div>
+            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: ${esc(S.data.account.iban)}</div>
             <div class="tiny" style="margin-top:10px; color:var(--burgundy); font-weight:700;">
               Contact finance: finance@hapoaiim.com
             </div>
@@ -2843,129 +2843,52 @@ async function confirmPayment(){
     const draft=S.draft;
     if(!draft) throw new Error('Payment details are missing.');
     if(!draft.requestId) draft.requestId=uuid();
-    const result=await api('transfer',draft);
-    if(!result||result.status!=='declined') throw new Error('The server did not return a declined transfer.');
-    S.data=result.state;
-    S.draft.resultRef=result.ref;
-    S.draft.resultStatus='declined';
+    const response=await api('transfer',draft);
+    S.data=response.state;
     S.step=3;
+    draft.resultRef=response.ref;
     render();
   }catch(error){
-    console.error('Payment confirmation error:',error);
-    alert('Unable to display the transfer result: '+(error.message||String(error)));
+    showFormError('paymentError',error.message);
+    if(button){ button.disabled=false; button.textContent=t('confirm'); }
   }finally{
     confirmBusy=false;
-    if(button&&button.isConnected){ button.disabled=false; button.textContent=t('confirm'); }
   }
-}
-
-function selectSavedPayee(id){
-  const payee=(S.data.payees||[]).find(p=>p.id===id);
-  if(!payee) return;
-  S.draft={name:payee.name,iban:payee.iban,amount:'',ref:'',when:'now',date:''};
-  S.step=1;
-  navigate('payments');
 }
 
 /* ============================================================
    TRANSACTIONS
    ============================================================ */
 
-function filteredTransactions(){
-  const search=S.search.trim().toLowerCase();
-  return (S.data.txs||[]).filter(tx=>{
-    const matchesDirection=S.filter==='all'||(S.filter==='in'&&tx.dir==='in')||(S.filter==='out'&&tx.dir==='out');
-    const searchable=[tx.id,tx.title,tx.who,tx.iban,tx.ref,tx.category,tx.status].join(' ').toLowerCase();
-    return matchesDirection&&(!search||searchable.includes(search));
+function transactionsView(){
+  const all=S.data.txs||[];
+  const filtered=all.filter(tx=>{
+    if(S.filter!=='all'&&tx.dir!==S.filter) return false;
+    if(S.search){
+      const hay=(tx.who+' '+tx.title+' '+(tx.ref||'')+' '+(tx.iban||'')).toLowerCase();
+      if(!hay.includes(S.search.toLowerCase())) return false;
+    }
+    return true;
   });
-}
 
-function transactionHistoryView(){
   return `
-    ${pageHead(t('history'),t('historySub'),
-      `<button class="btn ghost" data-action="exportTransactions">↓ ${esc(t('export'))}</button>`)}
+    ${pageHead(t('history'),t('historySub'))}
     <section class="panel">
       <div class="filterrow">
-        <input class="search" id="transactionSearch" placeholder="${esc(t('search'))}" value="${esc(S.search)}" aria-label="${esc(t('search'))}">
-        <select id="transactionFilter" aria-label="${esc(t('all'))}">
-          ${[['all',t('all')],['in',t('incoming')],['out',t('outgoing')]].map(([value,label])=>`
-            <option value="${value}" ${S.filter===value?'selected':''}>${esc(label)}</option>
-          `).join('')}
+        <input class="search" id="txSearch" placeholder="${esc(t('search'))}" value="${esc(S.search)}">
+        <select class="search" id="txFilter">
+          <option value="all" ${S.filter==='all'?'selected':''}>${esc(t('all'))}</option>
+          <option value="in" ${S.filter==='in'?'selected':''}>${esc(t('incoming'))}</option>
+          <option value="out" ${S.filter==='out'?'selected':''}>${esc(t('outgoing'))}</option>
         </select>
       </div>
-      <div id="transactionResults">${transactionList(filteredTransactions(), true)}</div>
+      <div class="row" style="margin-bottom:15px">
+        <span class="muted tiny">${filtered.length} ${t('transactions')}</span>
+        <button class="btn ghost small" data-action="exportCSV">${esc(t('export'))}</button>
+      </div>
+      ${transactionList(filtered, true)}
     </section>
   `;
-}
-
-function updateTransactionResults(){
-  const container=$('transactionResults');
-  if(container) container.innerHTML=transactionList(filteredTransactions(), true);
-}
-
-function csvSafe(value){
-  let s=String(value??'');
-  if(/^[\s]*[=+\-@]/.test(s)) s="'"+s;
-  return '"'+s.replace(/"/g,'""')+'"';
-}
-
-function exportTransactions(){
-  const transactions=S.data.txs||[];
-  const rows=[[
-    'Date','Transaction ID','Recipient / Sender','Description','Direction',
-    'Amount EUR','Status','Category','Payment Reference','IBAN'
-  ]];
-  transactions.forEach(tx=>{
-    rows.push([
-      fmtDate(tx.createdAt),tx.id||'',tx.who||'',tx.title||'',tx.dir||'',
-      tx.amount||0,tx.status||'',tx.category||'',tx.ref||'',tx.iban||''
-    ]);
-  });
-  const csv='\uFEFF'+rows.map(r=>r.map(csvSafe).join(',')).join('\r\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement('a');
-  link.href=url; link.download='Bank-transactions.csv';
-  document.body.appendChild(link); link.click(); link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast(t('export'));
-}
-
-function transactionDetailMarkup(tx){
-  const incoming=tx.dir==='in';
-  return `
-    <div class="detail-top">
-      <div>
-        <div class="eyebrow">${esc(t('details'))}</div>
-        <h2 style="margin-top:8px">${esc(tx.title||t('paymentType'))}</h2>
-      </div>
-      <button class="detail-close" data-action="closeDrawer" aria-label="${esc(t('close'))}">×</button>
-    </div>
-    <div class="eyebrow">${esc(t('amount'))}</div>
-    <div class="detail-value ${incoming?'positive':''}">${incoming?'+':'−'}${money(tx.amount)}</div>
-    <div style="margin-bottom:30px">
-      <span class="tag ${tx.status==='scheduled'?'scheduled':''}">${esc(t(tx.status||'posted'))}</span>
-    </div>
-    ${[
-      [t('recipient'),tx.who||'—'],
-      [t('transactionDate'),fmtDate(tx.createdAt)],
-      [t('transactionId'),tx.id||'—'],
-      [t('category'),tx.category||'—'],
-      [t('status'),t(tx.status||'posted')],
-      [t('reference'),tx.ref||'—'],
-      [t('iban'),tx.iban||'—'],
-      ...(tx.scheduledDate?[[t('date'),tx.scheduledDate]]:[])
-    ].map(([label,value])=>`
-      <div class="detail-line"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>
-    `).join('')}
-    <div class="notice">${esc(t('paymentNote'))}</div>
-  `;
-}
-
-function openTransactionDrawer(index){
-  const tx=(S.data.txs||[])[index];
-  if(!tx) return;
-  openDetailDrawer(transactionDetailMarkup(tx));
 }
 
 /* ============================================================
@@ -2980,14 +2903,11 @@ function beneficiariesView(){
     <section class="panel">
       ${payees.length?payees.map(p=>`
         <div class="payee">
-          <div class="row" style="justify-content:flex-start;min-width:0">
-            <div class="avatar">${esc((p.name||'DB').split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase())}</div>
-            <div style="min-width:0">
-              <strong>${esc(p.name)}</strong>
-              <small>${esc(p.iban)}</small>
-            </div>
+          <div>
+            <strong>${esc(p.name)}</strong>
+            <small>${esc(p.iban)}</small>
           </div>
-          <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
+          <div class="row" style="gap:7px">
             <button class="btn ghost small" data-select-payee="${esc(p.id)}">${esc(t('pay'))}</button>
             <button class="btn ghost small" data-remove-payee="${esc(p.id)}">${esc(t('remove'))}</button>
           </div>
@@ -2997,77 +2917,48 @@ function beneficiariesView(){
   `;
 }
 
-async function removeBeneficiary(id){
-  if(S.busy) return;
-  const payee=(S.data.payees||[]).find(p=>p.id===id);
-  if(!payee) return;
-  if(!confirm(`Remove beneficiary "${payee.name}"?`)) return;
-  S.busy=true;
-  try{
-    const response=await api('removePayee',{id});
-    S.data=response.state; render(); toast('Beneficiary removed.');
-  }catch(error){ toast(error.message); }
-  finally{ S.busy=false; }
-}
-
 /* ============================================================
    CARDS
    ============================================================ */
 
 function cardsView(){
   const card=S.data.card||{};
+  const digits='•••• •••• •••• '+(card.last4||'0000');
   return `
     ${pageHead(t('cardTitle'),t('cardSub'))}
-    <div class="grid two">
-      <section class="panel">
-        <div class="bankcard">
-          <div class="row">
-            <strong style="font-family:var(--display);font-size:19px">HAPOALIM BANK</strong>
-            <span style="color:var(--champagne)">PRIVATE</span>
-          </div>
+    <section class="panel" style="max-width:600px">
+      <div class="bankcard">
+        <div class="row">
+          <div class="eyebrow" style="color:#D9C6A3">HAPOALIM PRIVATE</div>
+          <div style="font-size:23px">◈</div>
+        </div>
+        <div class="digits">${digits}</div>
+        <div class="row">
           <div>
-            <div class="eyebrow" style="color:#C7BBC1;margin-bottom:10px">VIRTUAL CARD</div>
-            <div class="digits">•••• •••• •••• ${esc(card.last4||'0000')}</div>
+            <div class="tiny" style="color:#C2B7BD">CARD HOLDER</div>
+            <strong style="font-size:12px">${esc(card.holder||'')}</strong>
           </div>
-          <div class="row">
-            <div>
-              <div class="tiny" style="color:#C7BBC1">CARD HOLDER</div>
-              <strong>${esc(card.holder||'PRIVATE CLIENT')}</strong>
-            </div>
-            <div>
-              <div class="tiny" style="color:#C7BBC1">EXPIRES</div>
-              <strong>${esc(card.expiry||'—')}</strong>
-            </div>
+          <div style="text-align:right">
+            <div class="tiny" style="color:#C2B7BD">EXPIRES</div>
+            <strong style="font-size:12px">${esc(card.expiry||'')}</strong>
           </div>
         </div>
-        <div class="notice">${esc(t('cardNotice'))}</div>
-      </section>
-      <section class="panel">
-        <div class="panel-head">
-          <h2>${esc(t('cardStatus'))}</h2>
-          <span class="tag ${card.frozen?'scheduled':''}">${esc(card.frozen?t('frozen'):t('active'))}</span>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <div>
+          <div class="eyebrow">${esc(t('cardStatus'))}</div>
+          <span class="tag ${card.frozen?'scheduled':''}">
+            ${card.frozen?esc(t('frozen')):esc(t('active'))}
+          </span>
         </div>
-        <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(card.holder||'—')}</strong></div>
-        <div class="reviewline"><span>Card number</span><strong>•••• ${esc(card.last4||'0000')}</strong></div>
-        <div class="reviewline"><span>Expiry</span><strong>${esc(card.expiry||'—')}</strong></div>
-        <button class="btn" data-action="toggleCard" style="margin-top:25px;width:100%">
-          ${esc(card.frozen?t('unfreeze'):t('freeze'))}
+        <button class="btn ghost" data-action="toggleCard">
+          ${card.frozen?esc(t('unfreeze')):esc(t('freeze'))}
         </button>
-      </section>
-    </div>
+      </div>
+      <div class="notice">${esc(t('cardNotice'))}</div>
+    </section>
   `;
-}
-
-async function toggleCardFreeze(){
-  if(S.busy) return;
-  const frozen=!Boolean(S.data.card.frozen);
-  S.busy=true;
-  try{
-    const response=await api('freezeCard',{frozen});
-    S.data=response.state; render();
-    toast(frozen?'Card frozen.':'Card activated.');
-  }catch(error){ toast(error.message); }
-  finally{ S.busy=false; }
 }
 
 /* ============================================================
@@ -3075,24 +2966,20 @@ async function toggleCardFreeze(){
    ============================================================ */
 
 function notificationsView(){
-  const items=S.data.notifications||[];
+  const list=S.data.notifications||[];
   return `
     ${pageHead(t('inbox'),t('inboxSub'),
-      `<button class="btn ghost" data-action="markNotificationsRead">${esc(t('readAll'))}</button>`)}
+      list.some(n=>!n.read)?`<button class="btn ghost" data-action="markAllRead">${esc(t('readAll'))}</button>`:'')}
     <section class="panel">
-      ${items.length?items.map(item=>`
-        <div class="tx">
-          <div class="txicon" style="color:${item.read?'var(--sub)':'var(--burgundy)'}">♢</div>
-          <div class="txbody">
-            <strong>${esc(item.title||'Notification')}</strong>
-            <div class="tiny muted" style="margin-top:5px">${esc(item.body||'')}</div>
-            <small>${fmtDate(item.createdAt)}</small>
+      ${list.length?list.map(n=>`
+        <div class="payee" style="${n.read?'opacity:.6':''}">
+          <div style="flex:1;min-width:0">
+            <strong>${esc(n.title)}</strong>
+            <small>${esc(n.body)}</small>
+            <div class="tiny" style="color:var(--sub);margin-top:5px">${fmtDate(n.createdAt)}</div>
           </div>
-          ${item.read?'':'<span class="tag">NEW</span>'}
-          <button class="tx-delete" type="button"
-            data-delete-notif="${esc(item.id)}"
-            title="Delete notification"
-            aria-label="Delete notification">×</button>
+          ${!n.read?'<span class="tag">NEW</span>':''}
+          <button class="tx-delete" data-delete-notif="${esc(n.id)}" title="Delete" aria-label="Delete">×</button>
         </div>
       `).join(''):`<div class="empty">${esc(t('noNotifications'))}</div>`}
       <div class="notice">${esc(t('notificationNotice'))}</div>
@@ -3100,82 +2987,70 @@ function notificationsView(){
   `;
 }
 
-async function markNotificationsRead(){
-  if(S.busy) return;
-  S.busy=true;
-  try{
-    const response=await api('markNotifsRead');
-    S.data=response.state; render();
-    toast('Notifications marked as read.');
-  }catch(error){ toast(error.message); }
-  finally{ S.busy=false; }
-}
-
-async function deleteNotification(id){
-  if(S.busy) return;
-  S.busy=true;
-  try{
-    const response=await api('deleteNotification',{id});
-    S.data=response.state;
-    render();
-    toast('Notification deleted.');
-  }catch(error){
-    toast(error.message);
-  }finally{
-    S.busy=false;
-  }
-}
-
-async function deleteTransaction(id){
-  if(S.busy) return;
-  if(!confirm('Delete this transaction? This cannot be undone.')) return;
-  S.busy=true;
-  try{
-    const response=await api('deleteTransaction',{id});
-    S.data=response.state;
-    closeDetailDrawer();
-    render();
-    toast('Transaction deleted.');
-  }catch(error){
-    toast(error.message);
-  }finally{
-    S.busy=false;
-  }
-}
-
 /* ============================================================
    SETTINGS
    ============================================================ */
 
 function settingsView(){
-  const d=S.data;
-  const session=d.session||{};
   return `
     ${pageHead(t('profile'),t('profileSub'))}
-    <div class="grid two">
-      <section class="panel">
-        <div class="panel-head"><h2>${esc(t('account'))}</h2></div>
-        <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(d.account.holder)}</strong></div>
-        <div class="reviewline"><span>IBAN</span><strong>Not assigned</strong></div>
-        <div class="reviewline">
-          <span>Contact Finance</span>
-          <strong style="color:var(--burgundy)">finance@hapoaiim.com</strong>
-        </div>
-        <div class="reviewline"><span>${esc(t('currency'))}</span><strong>EUR</strong></div>
-        <div class="reviewline"><span>${esc(t('session'))}</span><strong>${esc(session.username||'User')}</strong></div>
-        <button class="btn ghost" data-action="copyIBAN" style="margin-top:23px">${esc(t('copy'))}</button>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>${esc(t('settings'))}</h2></div>
-        <div class="reviewline"><span>${esc(t('language'))}</span><strong>${esc(S.lang.toUpperCase())}</strong></div>
-        <div class="reviewline"><span>${esc(t('theme'))}</span><strong>${S.theme==='dark'?'Dark':'Light'}</strong></div>
-        <div class="reviewline"><span>${esc(t('trainingEdition'))}</span><strong>Private Wealth</strong></div>
-        <button class="btn ghost" data-action="theme" style="margin-top:23px">${esc(t('theme'))}</button>
-        <button class="btn ghost" data-action="logout" style="margin-top:12px;margin-left:8px">${esc(t('logout'))}</button>
-      </section>
-    </div>
-    <div class="notice">${esc(t('simulation'))}</div>
+    <section class="panel" style="max-width:600px">
+      <div class="reviewline"><span>${esc(t('holder'))}</span><strong>${esc(S.data.account.holder)}</strong></div>
+      <div class="reviewline"><span>IBAN</span><strong>${esc(S.data.account.iban)}</strong></div>
+      <div class="reviewline"><span>Email</span><strong>${esc(S.data.account.email)}</strong></div>
+      <div class="reviewline"><span>${esc(t('currency'))}</span><strong>EUR</strong></div>
+      <div class="reviewline"><span>${esc(t('language'))}</span><strong>${S.lang.toUpperCase()}</strong></div>
+      <div class="reviewline"><span>${esc(t('theme'))}</span><strong>${S.theme==='dark'?'Dark':'Light'}</strong></div>
+      <div style="margin-top:25px">
+        <button class="btn ghost" data-action="logout" style="width:100%">${esc(t('logout'))}</button>
+      </div>
+    </section>
   `;
+}
+
+/* ============================================================
+   DETAIL DRAWER
+   ============================================================ */
+
+function transactionDetailMarkup(tx){
+  const incoming=tx.dir==='in';
+  return `
+    <div class="detail-top">
+      <div>
+        <div class="eyebrow">${esc(t('details'))}</div>
+        <h2 style="margin-top:9px">${esc(tx.title||'Transfer')}</h2>
+      </div>
+      <button class="detail-close" data-action="closeDrawer" aria-label="${esc(t('close'))}">×</button>
+    </div>
+    <div class="txicon" style="width:55px;height:55px;margin-bottom:30px">${incoming?'↙':'↗'}</div>
+    <div class="eyebrow">${esc(t('amount'))}</div>
+    <div class="detail-value ${incoming?'positive':''}">${incoming?'+':'−'}${money(tx.amount)}</div>
+    ${[
+      [t('status'),tx.status||'posted'],
+      [t('recipient'),tx.who||'—'],
+      [t('iban'),tx.iban||'—'],
+      [t('reference'),tx.ref||'—'],
+      [t('category'),tx.category||'Transfer'],
+      [t('transactionDate'),fmtDate(tx.createdAt)],
+      [t('transactionId'),tx.id],
+      ...(tx.declineReason?[['Note',tx.declineReason]]:[])
+    ].map(([label,value])=>`
+      <div class="detail-line"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>
+    `).join('')}
+  `;
+}
+
+function openDetailDrawer(markup){
+  closeDrawer();
+  const backdrop=document.createElement('div');
+  backdrop.className='detail-backdrop';
+  backdrop.innerHTML=`<div class="detail-drawer">${markup}</div>`;
+  backdrop.addEventListener('click',e=>{ if(e.target===backdrop) closeDrawer(); });
+  document.body.appendChild(backdrop);
+}
+
+function closeDrawer(){
+  document.querySelectorAll('.detail-backdrop').forEach(el=>el.remove());
 }
 
 /* ============================================================
@@ -3183,347 +3058,308 @@ function settingsView(){
    ============================================================ */
 
 function render(){
-  document.documentElement.dataset.theme=S.theme;
-  document.documentElement.lang=S.lang;
-
-  if(!S.token||!S.data){ app.innerHTML=loginView(); return; }
-
-  const existingShell=app.querySelector('.shell');
-  if(!existingShell) app.innerHTML=shellView();
-
-  const main=$('main');
-  if(!main) return;
-
-  const views={
-    overview:dashboardView,wealth:wealthView,payments:paymentView,
-    transactions:transactionHistoryView,beneficiaries:beneficiariesView,
-    cards:cardsView,notifications:notificationsView,settings:settingsView
-  };
-  const view=views[S.page]||dashboardView;
-  main.innerHTML=view();
-
-  document.querySelectorAll('[data-page]').forEach(button=>{
-    button.classList.toggle('active',button.dataset.page===S.page);
-  });
-
-  if(S.page==='overview'){
-    drawSpendingChart();
-    const allocation=$('dashboardAllocation');
-    if(allocation) allocation.innerHTML=allocationView(true);
+  if(!S.token||!S.data){
+    app.innerHTML=loginView();
+    bindLogin();
+  }else{
+    app.innerHTML=shellView();
+    const main=$('main');
+    if(!main) return;
+    switch(S.page){
+      case 'overview': main.innerHTML=dashboardView(); drawSpendingChart(); bindMainEvents(); break;
+      case 'wealth': main.innerHTML=wealthView(); renderPerformanceChart(); bindMainEvents(); break;
+      case 'payments': main.innerHTML=paymentView(); bindPaymentEvents(); bindMainEvents(); break;
+      case 'transactions': main.innerHTML=transactionsView(); bindTransactionEvents(); bindMainEvents(); break;
+      case 'beneficiaries': main.innerHTML=beneficiariesView(); bindMainEvents(); break;
+      case 'cards': main.innerHTML=cardsView(); bindMainEvents(); break;
+      case 'notifications': main.innerHTML=notificationsView(); bindMainEvents(); break;
+      case 'settings': main.innerHTML=settingsView(); bindMainEvents(); break;
+    }
+    bindShellEvents();
   }
-  if(S.page==='wealth') renderPerformanceChart();
 }
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
 
 function navigate(page){
-  if(!NAVIGATION.some(item=>item[0]===page)) return;
   S.page=page;
-  closeDetailDrawer();
-  render();
-  window.scrollTo({top:0,behavior:'auto'});
-}
-
-function changeTheme(){
-  S.theme=S.theme==='dark'?'light':'dark';
-  localStorage.setItem('hap_theme',S.theme);
-  document.documentElement.dataset.theme=S.theme;
-  if(S.data) app.innerHTML=shellView();
+  S.step=1;
+  S.draft=null;
   render();
 }
 
-function changeLanguage(language){
-  if(!SUPPORTED_LANGUAGES.includes(language)) return;
-  S.lang=language;
-  localStorage.setItem('hap_lang',language);
-  document.documentElement.lang=language;
-  if(S.data) app.innerHTML=shellView();
-  render();
-}
-
-/* ============================================================
-   AUTH
-   ============================================================ */
-
-async function submitLogin(){
-  if(S.busy) return;
-  const username=$('username')?.value.trim()||'';
-  const password=$('password')?.value||'';
-  if(!username||!password){ showFormError('loginError','Enter login details.'); return; }
-
-  S.busy=true;
-  const submitButton=$('loginForm')?.querySelector('button[type="submit"]');
-  if(submitButton){ submitButton.disabled=true; submitButton.textContent=t('processing'); }
-
-  try{
-    const result=await api('login',{username,password});
-    if(!result?.token) throw new Error('No session token received.');
-    S.token=result.token;
-    const state=await api('getState');
-    S.data=state; S.page='overview'; S.step=1; S.draft=null;
-    app.innerHTML=shellView();
-    render();
-    toast(t('welcome'));
-  }catch(error){
-    S.token=''; S.data=null;
-    sessionStorage.removeItem('hap_token');
-    render();
-    showFormError('loginError',error.message);
-  }finally{
-    S.busy=false;
-    const button=$('loginForm')?.querySelector('button[type="submit"]');
-    if(button){ button.disabled=false; button.textContent=t('loginButton'); }
-  }
-}
-
-async function logout(){
-  if(S.busy) return;
-  S.busy=true;
-  try{
-    if(S.token) await api('logout');
-  }catch(error){
-    console.warn('Logout:',error.message);
-  }finally{
-    S.token=''; S.data=null; S.page='overview'; S.step=1; S.draft=null;
-    S.busy=false;
-    sessionStorage.removeItem('hap_token');
-    closeDetailDrawer();
-    render();
-  }
-}
-
-/* ============================================================
-   DRAWER
-   ============================================================ */
-
-let drawerPreviousFocus=null;
-
-function openDetailDrawer(content){
-  closeDetailDrawer();
-  drawerPreviousFocus=document.activeElement;
-  const backdrop=document.createElement('div');
-  backdrop.className='detail-backdrop';
-  backdrop.id='detailBackdrop';
-  backdrop.innerHTML=`
-    <aside class="detail-drawer" role="dialog" aria-modal="true"
-      aria-label="${esc(t('details'))}" tabindex="-1">
-      ${content}
-    </aside>
-  `;
-  document.body.appendChild(backdrop);
-  document.body.style.overflow='hidden';
-  backdrop.addEventListener('click',event=>{
-    if(event.target===backdrop) closeDetailDrawer();
+function bindLogin(){
+  $('loginForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const username=$('username').value;
+    const password=$('password').value;
+    const errorBox=$('loginError');
+    if(errorBox) errorBox.innerHTML='';
+    try{
+      const response=await api('login',{username,password});
+      S.token=response.token;
+      S.data=await api('getState');
+      render();
+    }catch(error){
+      if(errorBox) errorBox.innerHTML=`<div class="error">${esc(error.message)}</div>`;
+    }
   });
-  const closeButton=backdrop.querySelector('[data-action="closeDrawer"]');
-  (closeButton||backdrop.querySelector('.detail-drawer'))?.focus();
+
+  document.querySelectorAll('[data-action="theme"]').forEach(btn=>{
+    btn.onclick=()=>{
+      S.theme=S.theme==='dark'?'light':'dark';
+      document.documentElement.dataset.theme=S.theme;
+      localStorage.setItem('hap_theme',S.theme);
+      render();
+    };
+  });
+
+  $('language')?.addEventListener('change',e=>{
+    S.lang=e.target.value;
+    localStorage.setItem('hap_lang',S.lang);
+    document.documentElement.lang=S.lang;
+    render();
+  });
 }
 
-function closeDetailDrawer(){
-  const backdrop=$('detailBackdrop');
-  if(!backdrop) return;
-  backdrop.remove();
-  document.body.style.overflow='';
-  if(drawerPreviousFocus&&document.contains(drawerPreviousFocus)) drawerPreviousFocus.focus();
-  drawerPreviousFocus=null;
+function bindShellEvents(){
+  document.querySelectorAll('[data-page]').forEach(btn=>{
+    btn.onclick=()=>navigate(btn.dataset.page);
+  });
+
+  document.querySelectorAll('[data-action="theme"]').forEach(btn=>{
+    btn.onclick=()=>{
+      S.theme=S.theme==='dark'?'light':'dark';
+      document.documentElement.dataset.theme=S.theme;
+      localStorage.setItem('hap_theme',S.theme);
+      render();
+    };
+  });
+
+  $('language')?.addEventListener('change',e=>{
+    S.lang=e.target.value;
+    localStorage.setItem('hap_lang',S.lang);
+    document.documentElement.lang=S.lang;
+    render();
+  });
+
+  document.querySelectorAll('[data-action="logout"]').forEach(btn=>{
+    btn.onclick=async()=>{
+      await api('logout');
+      S.token='';
+      S.data=null;
+      render();
+    };
+  });
 }
 
-function trapDrawerFocus(event){
-  const backdrop=$('detailBackdrop');
-  if(!backdrop||event.key!=='Tab') return;
-  const drawer=backdrop.querySelector('.detail-drawer');
-  if(!drawer) return;
-  const focusable=Array.from(drawer.querySelectorAll(
-    'button:not([disabled]),a[href],input:not([disabled]),'+
-    'select:not([disabled]),[tabindex]:not([tabindex="-1"])'
-  )).filter(el=>el.getClientRects().length);
-  if(!focusable.length){ event.preventDefault(); drawer.focus(); return; }
-  const first=focusable[0], last=focusable[focusable.length-1];
-  if(event.shiftKey){
-    if(document.activeElement===first||!drawer.contains(document.activeElement)){
-      event.preventDefault(); last.focus();
-    }
-  }else{
-    if(document.activeElement===last||!drawer.contains(document.activeElement)){
-      event.preventDefault(); first.focus();
-    }
-  }
+function bindMainEvents(){
+  document.querySelectorAll('[data-page]').forEach(btn=>{
+    btn.onclick=()=>navigate(btn.dataset.page);
+  });
+
+  document.querySelectorAll('[data-period]').forEach(btn=>{
+    btn.onclick=()=>{ S.period=btn.dataset.period; render(); };
+  });
+
+  document.querySelectorAll('[data-wealth-period]').forEach(btn=>{
+    btn.onclick=()=>{ S.wealthPeriod=btn.dataset.wealthPeriod; render(); };
+  });
+
+  document.querySelectorAll('[data-holding]').forEach(el=>{
+    el.onclick=()=>openHoldingDrawer(el.dataset.holding);
+    el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openHoldingDrawer(el.dataset.holding); } };
+  });
+
+  document.querySelectorAll('[data-tx-index]').forEach(el=>{
+    el.onclick=e=>{
+      if(e.target.closest('[data-delete-tx]')) return;
+      const index=Number(el.dataset.txIndex);
+      const tx=(S.data.txs||[])[index];
+      if(tx) openDetailDrawer(transactionDetailMarkup(tx));
+    };
+  });
+
+  document.querySelectorAll('[data-delete-tx]').forEach(btn=>{
+    btn.onclick=async e=>{
+      e.stopPropagation();
+      const id=btn.dataset.deleteTx;
+      try{
+        const response=await api('deleteTransaction',{id});
+        S.data=response.state;
+        render();
+        toast('Transaction deleted.');
+      }catch(error){ toast(error.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-action="closeDrawer"]').forEach(btn=>{
+    btn.onclick=closeDrawer;
+  });
+
+  document.querySelectorAll('[data-action="showGoalForm"]').forEach(btn=>{
+    btn.onclick=showGoalForm;
+  });
+
+  document.querySelectorAll('[data-action="cancelGoal"]').forEach(btn=>{
+    btn.onclick=cancelGoalForm;
+  });
+
+  document.querySelectorAll('[data-contribute-goal]').forEach(btn=>{
+    btn.onclick=()=>showContributionForm(btn.dataset.contributeGoal);
+  });
+
+  document.querySelectorAll('[data-action="cancelContribution"]').forEach(btn=>{
+    btn.onclick=cancelContributionForm;
+  });
+
+  $('createGoalForm')?.addEventListener('submit',e=>{
+    e.preventDefault();
+    submitCreateGoal();
+  });
+
+  $('contributeGoalForm')?.addEventListener('submit',e=>{
+    e.preventDefault();
+    submitContribution(e.target.dataset.goalId);
+  });
+
+  document.querySelectorAll('[data-select-payee]').forEach(btn=>{
+    btn.onclick=()=>{
+      const payee=(S.data.payees||[]).find(p=>p.id===btn.dataset.selectPayee);
+      if(!payee) return;
+      S.draft={name:payee.name,iban:payee.iban,when:'now'};
+      S.step=1;
+      navigate('payments');
+    };
+  });
+
+  document.querySelectorAll('[data-remove-payee]').forEach(btn=>{
+    btn.onclick=async()=>{
+      try{
+        const response=await api('removePayee',{id:btn.dataset.removePayee});
+        S.data=response.state;
+        render();
+        toast('Beneficiary removed.');
+      }catch(error){ toast(error.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-action="toggleCard"]').forEach(btn=>{
+    btn.onclick=async()=>{
+      try{
+        const response=await api('freezeCard',{frozen:!S.data.card.frozen});
+        S.data=response.state;
+        render();
+      }catch(error){ toast(error.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-action="markAllRead"]').forEach(btn=>{
+    btn.onclick=async()=>{
+      try{
+        const response=await api('markNotifsRead');
+        S.data=response.state;
+        render();
+      }catch(error){ toast(error.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-delete-notif]').forEach(btn=>{
+    btn.onclick=async()=>{
+      try{
+        const response=await api('deleteNotification',{id:btn.dataset.deleteNotif});
+        S.data=response.state;
+        render();
+        toast('Notification deleted.');
+      }catch(error){ toast(error.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-action="exportCSV"]').forEach(btn=>{
+    btn.onclick=()=>{
+      const rows=[['Date','Title','Who','Amount','Direction','Status','Reference']];
+      (S.data.txs||[]).forEach(tx=>{
+        rows.push([fmtDate(tx.createdAt),tx.title||'',tx.who||'',tx.amount,tx.dir,tx.status||'',tx.ref||'']);
+      });
+      const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob=new Blob([csv],{type:'text/csv'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download='transactions.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+  });
 }
 
-/* ============================================================
-   CLIPBOARD
-   ============================================================ */
+function bindTransactionEvents(){
+  $('txSearch')?.addEventListener('input',e=>{
+    S.search=e.target.value;
+    const main=$('main');
+    if(main) main.innerHTML=transactionsView();
+    bindTransactionEvents();
+    bindMainEvents();
+    $('txSearch')?.focus();
+  });
 
-async function copyIBAN(){
-  const iban=S.data?.account?.iban;
-  if(!iban) {
-    toast('No account IBAN assigned. Please contact finance@hapoaiim.com');
-    return;
-  }
-  try{
-    if(navigator.clipboard?.writeText){
-      await navigator.clipboard.writeText(iban);
-    }else{
-      const input=document.createElement('textarea');
-      input.value=iban; input.style.position='fixed'; input.style.opacity='0';
-      document.body.appendChild(input); input.select();
-      const copied=document.execCommand('copy');
-      input.remove();
-      if(!copied) throw new Error('Clipboard unavailable.');
-    }
-    toast(t('copied'));
-  }catch(error){ toast('Could not copy IBAN. Please copy it manually.'); }
+  $('txFilter')?.addEventListener('change',e=>{
+    S.filter=e.target.value;
+    const main=$('main');
+    if(main) main.innerHTML=transactionsView();
+    bindTransactionEvents();
+    bindMainEvents();
+  });
 }
 
-/* ============================================================
-   EVENTS — CLICKS
-   ============================================================ */
+function bindPaymentEvents(){
+  document.querySelectorAll('[data-select-payee]').forEach(btn=>{
+    btn.onclick=()=>{
+      const payee=(S.data.payees||[]).find(p=>p.id===btn.dataset.selectPayee);
+      if(!payee) return;
+      S.draft={name:payee.name,iban:payee.iban,when:'now'};
+      S.step=1;
+      render();
+    };
+  });
 
-document.addEventListener('click',async event=>{
-  const navigation=event.target.closest('[data-page]');
-  if(navigation){ navigate(navigation.dataset.page); return; }
+  $('paymentDetailsForm')?.addEventListener('submit',e=>{
+    e.preventDefault();
+    submitPaymentDetails();
+  });
 
-  const period=event.target.closest('[data-period]');
-  if(period){ S.period=period.dataset.period; render(); return; }
-
-  const wealthPeriod=event.target.closest('[data-wealth-period]');
-  if(wealthPeriod){ S.wealthPeriod=wealthPeriod.dataset.wealthPeriod; render(); return; }
-
-  const holding=event.target.closest('[data-holding]');
-  if(holding){ openHoldingDrawer(holding.dataset.holding); return; }
-
-  const transaction=event.target.closest('[data-tx-index]');
-  if(transaction){ openTransactionDrawer(Number(transaction.dataset.txIndex)); return; }
-
-  const selectedPayee=event.target.closest('[data-select-payee]');
-  if(selectedPayee){ selectSavedPayee(selectedPayee.dataset.selectPayee); return; }
-
-  const removedPayee=event.target.closest('[data-remove-payee]');
-  if(removedPayee){ await removeBeneficiary(removedPayee.dataset.removePayee); return; }
-
-  const contribution=event.target.closest('[data-contribute-goal]');
-  if(contribution){ showContributionForm(contribution.dataset.contributeGoal); return; }
-
-  const deleteTxBtn=event.target.closest('[data-delete-tx]');
-  if(deleteTxBtn){
-    event.stopPropagation();
-    await deleteTransaction(deleteTxBtn.dataset.deleteTx);
-    return;
-  }
-
-  const deleteNotifBtn=event.target.closest('[data-delete-notif]');
-  if(deleteNotifBtn){
-    event.stopPropagation();
-    await deleteNotification(deleteNotifBtn.dataset.deleteNotif);
-    return;
-  }
-
-  const actionElement=event.target.closest('[data-action]');
-  if(!actionElement) return;
-  const action=actionElement.dataset.action;
-
-  switch(action){
-    case 'theme': changeTheme(); break;
-    case 'logout': await logout(); break;
-    case 'paymentBack': paymentBack(); break;
-    case 'confirmPayment': await confirmPayment(); break;
-    case 'newPayment': newPayment(); break;
-    case 'exportTransactions': exportTransactions(); break;
-    case 'toggleCard': await toggleCardFreeze(); break;
-    case 'markNotificationsRead': await markNotificationsRead(); break;
-    case 'copyIBAN': await copyIBAN(); break;
-    case 'showGoalForm': showGoalForm(); break;
-    case 'cancelGoal': cancelGoalForm(); break;
-    case 'cancelContribution': cancelContributionForm(); break;
-    case 'closeDrawer': closeDetailDrawer(); break;
-  }
-});
-
-/* ============================================================
-   EVENTS — FORMS
-   ============================================================ */
-
-document.addEventListener('submit',async event=>{
-  if(event.target.id==='loginForm'){ event.preventDefault(); await submitLogin(); return; }
-  if(event.target.id==='paymentDetailsForm'){ event.preventDefault(); submitPaymentDetails(); return; }
-  if(event.target.id==='createGoalForm'){ event.preventDefault(); await submitCreateGoal(); return; }
-  if(event.target.id==='contributeGoalForm'){
-    event.preventDefault();
-    await submitContribution(event.target.dataset.goalId);
-    return;
-  }
-});
-
-/* ============================================================
-   EVENTS — INPUTS
-   ============================================================ */
-
-document.addEventListener('input',event=>{
-  if(event.target.id==='transactionSearch'){
-    S.search=event.target.value;
-    updateTransactionResults();
-    return;
-  }
-});
-
-document.addEventListener('change',event=>{
-  if(event.target.id==='language'){ changeLanguage(event.target.value); return; }
-  if(event.target.id==='transactionFilter'){ S.filter=event.target.value; updateTransactionResults(); return; }
-  if(event.target.id==='paymentWhen'){
-    const schedule=event.target.value==='schedule';
+  $('paymentWhen')?.addEventListener('change',e=>{
     const field=$('scheduleField');
-    if(field) field.classList.toggle('hidden',!schedule);
-    const dateInput=$('paymentDate');
-    if(dateInput){
-      dateInput.required=schedule;
-      dateInput.min=todayLocalISO();
-      if(!schedule) dateInput.value='';
-    }
-    return;
-  }
-});
+    if(field) field.classList.toggle('hidden',e.target.value!=='schedule');
+  });
 
-/* ============================================================
-   KEYBOARD
-   ============================================================ */
+  document.querySelectorAll('[data-action="paymentBack"]').forEach(btn=>{
+    btn.onclick=paymentBack;
+  });
 
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'){ closeDetailDrawer(); return; }
-  trapDrawerFocus(event);
-  if(event.key!=='Enter'&&event.key!==' ') return;
-  if(event.target.closest('button,input,select,textarea,a')) return;
-  const holding=event.target.closest('[data-holding]');
-  if(holding){ event.preventDefault(); openHoldingDrawer(holding.dataset.holding); return; }
-  const transaction=event.target.closest('[data-tx-index]');
-  if(transaction){ event.preventDefault(); openTransactionDrawer(Number(transaction.dataset.txIndex)); }
-});
+  document.querySelectorAll('[data-action="confirmPayment"]').forEach(btn=>{
+    btn.onclick=confirmPayment;
+  });
 
-/* ============================================================
-   INIT
-   ============================================================ */
-
-async function initialize(){
-  document.documentElement.dataset.theme=S.theme;
-  document.documentElement.lang=S.lang;
-
-  if(!S.token){ render(); return; }
-
-  try{
-    const state=await api('getState');
-    S.data=state;
-    app.innerHTML=shellView();
-    render();
-  }catch(error){
-    S.token=''; S.data=null;
-    sessionStorage.removeItem('hap_token');
-    render();
-    if(/session expired/i.test(error.message||'')){
-      toast('Your session expired. Sign in again.');
-    }else{
-      toast(error.message||'Could not restore the session.');
-    }
-  }
+  document.querySelectorAll('[data-action="newPayment"]').forEach(btn=>{
+    btn.onclick=newPayment;
+  });
 }
 
-initialize();
+/* ============================================================
+   BOOT
+   ============================================================ */
+
+(async function boot(){
+  if(S.token){
+    try{
+      S.data=await api('getState');
+    }catch(e){
+      S.token='';
+    }
+  }
+  render();
+})();
 
 </script>
 </body>
