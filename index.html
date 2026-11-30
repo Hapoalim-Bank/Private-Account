@@ -492,8 +492,8 @@ function createAccount(){
     passwordHash:'',
     balanceCents:8371700,
     account:{
-      holder:'Lise Francois',
-      iban:'',
+      holder:'LISE MARIE C FRANCOIS',
+      iban:'DE65202208000075766670',
       country:'Belgium',
       currency:'EUR',
       email:DEMO.CLIENT_EMAIL
@@ -512,7 +512,7 @@ function createAccount(){
         id:'SIM-20261109-002',
         createdAt:Date.UTC(2026,10,9,11,0,0),
         title:'Outgoing bank transfer',
-        who:'Lise francois',
+        who:'LISE MARIE C FRANCOIS',
         iban:'BE73 2500 0379 0260',
         amount:167.00,
         dir:'out',status:'posted',category:'Transfer',currency:'EUR',
@@ -521,10 +521,10 @@ function createAccount(){
     ],
     payees:[{
       id:'lise-beneficiary',
-      name:'Lise francois',
+      name:'LISE MARIE C FRANCOIS',
       iban:'BE73 2500 0379 0260'
     }],
-    card:{last4:'0260',holder:'LISE FRANCOIS',expiry:'09/29',frozen:false},
+    card:{last4:'0260',holder:'LISE MARIE C FRANCOIS',expiry:'09/29',frozen:false},
     recentLogins:[{device:'Browser',when:now,ip:'Not collected',current:true}],
     notifications:[{
       id:'lise-welcome',
@@ -1674,7 +1674,7 @@ function paymentView(){
           <div class="eyebrow">${esc(t('account'))}</div>
           <div style="margin-top:9px">
             <strong>${esc(S.data.account.holder)}</strong>
-            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: Not assigned</div>
+            <div class="tiny muted" style="overflow-wrap:anywhere;margin-top:5px">IBAN: DE65202208000075766670</div>
             <div class="tiny" style="margin-top:10px; color:var(--burgundy); font-weight:700;">
               Contact finance: finance@hapoaiim.com
             </div>
