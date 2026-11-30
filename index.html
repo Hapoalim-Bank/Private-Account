@@ -2882,7 +2882,7 @@ function filteredTransactions(){
 function transactionHistoryView(){
   return `
     ${pageHead(t('history'),t('historySub'),
-      `<button class="btn ghost" data-action="exportTransactions">↓ ${esc(t('export'))}</button>`)}
+      `<button class="btn ghost" data-action="export">↓ ${esc(t('export'))}</button>`
     <section class="panel">
       <div class="filterrow">
         <input class="search" id="transactionSearch" placeholder="${esc(t('search'))}" value="${esc(S.search)}" aria-label="${esc(t('search'))}">
@@ -3162,7 +3162,7 @@ function settingsView(){
         </div>
         <div class="reviewline"><span>${esc(t('currency'))}</span><strong>EUR</strong></div>
         <div class="reviewline"><span>${esc(t('session'))}</span><strong>${esc(session.username||'User')}</strong></div>
-        <button class="btn ghost" data-action="copyIBAN" style="margin-top:23px">${esc(t('copy'))}</button>
+       <button class="btn ghost" data-action="copyIban" style="margin-top:23px">${esc(t('copy'))}</button>
       </section>
       <section class="panel">
         <div class="panel-head"><h2>${esc(t('settings'))}</h2></div>
@@ -3187,7 +3187,7 @@ function currentView(){
     case 'overview': return dashboardView();
     case 'wealth': return wealthView();
     case 'payments': return paymentView();
-    case 'transactions': return transactionsView();
+    case 'transactions': return transactionHistoryView();
     case 'beneficiaries': return beneficiariesView();
     case 'cards': return cardsView();
     case 'notifications': return notificationsView();
@@ -3195,7 +3195,21 @@ function currentView(){
     default: return dashboardView();
   }
 }
+function openDetailDrawer(html){
+  closeDetailDrawer();
+  const wrap=document.createElement('div');
+  wrap.className='detail-backdrop';
+  wrap.id='detailBackdrop';
+  wrap.innerHTML=`<div class="detail-drawer" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click',e=>{ if(e.target===wrap) closeDetailDrawer(); });
+  wrap.querySelectorAll('[data-action="closeDrawer"]').forEach(b=>
+    b.addEventListener('click',closeDetailDrawer));
+}
 
+function closeDetailDrawer(){
+  document.getElementById('detailBackdrop')?.remove();
+}
 function render(){
   if(!S.token||!S.data){
     app.innerHTML=loginView();
@@ -3363,17 +3377,10 @@ function wireEvents(){
     });
   });
 
-  $('transactionSearch')?.addEventListener('input',event=>{
-    S.search=event.target.value;
-    const main=$('main');
-    if(main&&S.page==='transactions'){
-      const cursor=event.target.selectionStart;
-      main.innerHTML=transactionsView();
-      wireEvents();
-      const input=$('transactionSearch');
-      if(input){ input.focus(); input.setSelectionRange(cursor,cursor); }
-    }
-  });
+ $('transactionSearch')?.addEventListener('input',event=>{
+  S.search=event.target.value;
+  updateTransactionResults();
+});
 
   $('transactionFilter')?.addEventListener('change',event=>{
     S.filter=event.target.value;
@@ -3438,8 +3445,8 @@ function wireEvents(){
   });
 
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape') closeDetailDrawer();
-  },{once:false});
+  if(event.key==='Escape') closeDetailDrawer();
+});
 }
 
 /* ============================================================
