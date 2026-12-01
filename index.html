@@ -490,7 +490,7 @@ function createAccount(){
     username:DEMO.CLIENT_EMAIL,
     passwordSalt:uuid(),
     passwordHash:'',
-    balanceCents:8371700,
+    balanceCents:8371700 + 300000 + 500000,   // + €3,000 + €5,000 = €91,717.00
     account:{
       holder:'LISE MARIE C FRANCOIS',
       iban:'DE65202208000075766670',
@@ -499,6 +499,26 @@ function createAccount(){
       email:DEMO.CLIENT_EMAIL
     },
     txs:[
+      {
+        id:'SIM-20261201-001',
+        createdAt:Date.UTC(2026,11,1,9,30,0),      // 01 Dec 2026, 09:30 UTC
+        title:'Incoming bank transfer',
+        who:'Lise Marie C François',
+        iban:'DE92 2022 0800 0040 7705 24',
+        amount:3000.00,
+        dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+        ref:'Incoming transfer'
+      },
+      {
+        id:'SIM-20261201-002',
+        createdAt:Date.UTC(2026,11,1,14,15,0),     // 01 Dec 2026, 14:15 UTC
+        title:'Incoming bank transfer',
+        who:'Adam Arons',
+        iban:'LT75 3250 0606 3488 2631',
+        amount:5000.00,
+        dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+        ref:'Incoming transfer'
+      },
       {
         id:'SIM-20261109-001',
         createdAt:Date.UTC(2026,10,9,10,0,0),
