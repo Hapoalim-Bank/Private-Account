@@ -490,7 +490,7 @@ function createAccount(){
     username:DEMO.CLIENT_EMAIL,
     passwordSalt:uuid(),
     passwordHash:'',
-    balanceCents:8371700 + 300000 + 500000,   // + €3,000 + €5,000 = €91,717.00
+    balanceCents: 8371700 + 300000 + 500000 + 500000 + 500,
     account:{
       holder:'LISE MARIE C FRANCOIS',
       iban:'DE65202208000075766670',
@@ -499,46 +499,89 @@ function createAccount(){
       email:DEMO.CLIENT_EMAIL
     },
     txs:[
-      {
-        id:'SIM-20261201-001',
-        createdAt:Date.UTC(2026,11,1,9,30,0),      // 01 Dec 2026, 09:30 UTC
-        title:'Incoming bank transfer',
-        who:'Lise Marie C François',
-        iban:'DE92 2022 0800 0040 7705 24',
-        amount:3000.00,
-        dir:'in',status:'posted',category:'Transfer',currency:'EUR',
-        ref:'Incoming transfer'
-      },
-      {
-        id:'SIM-20261201-002',
-        createdAt:Date.UTC(2026,11,1,14,15,0),     // 01 Dec 2026, 14:15 UTC
-        title:'Incoming bank transfer',
-        who:'Adam Arons',
-        iban:'LT75 3250 0606 3488 2631',
-        amount:5000.00,
-        dir:'in',status:'posted',category:'Transfer',currency:'EUR',
-        ref:'Incoming transfer'
-      },
-      {
-        id:'SIM-20261109-001',
-        createdAt:Date.UTC(2026,10,9,10,0,0),
-        title:'Incoming bank transfer',
-        who:'PANIM AI SYSTEM LIMITED',
-        amount:83884.00,
-        dir:'in',status:'posted',category:'Transfer',currency:'EUR',
-        ref:'Incoming transfer'
-      },
-      {
-        id:'SIM-20261109-002',
-        createdAt:Date.UTC(2026,10,9,11,0,0),
-        title:'Outgoing bank transfer',
-        who:'LISE MARIE C FRANCOIS',
-        iban:'BE73 2500 0379 0260',
-        amount:167.00,
-        dir:'out',status:'posted',category:'Transfer',currency:'EUR',
-        ref:'Outgoing transfer'
-      }
-    ],
+  // ✅ NEW — Lise Marie incoming €5,000 on 02 Dec 2026
+  {
+    id:'SIM-20261202-002',
+    createdAt:Date.UTC(2026,11,2,10,0,0),       // 02 Dec 2026, 10:00 UTC
+    title:'Incoming bank transfer',
+    who:'Lise Marie C François',
+    iban:'DE92 2022 0800 0040 7705 24',
+    amount:5000.00,
+    dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Incoming transfer from Lise Marie C François'
+  },
+
+  // ✅ NEW — Lise Marie incoming €5 on 02 Dec 2026
+  {
+    id:'SIM-20261202-001',
+    createdAt:Date.UTC(2026,11,2,9,0,0),        // 02 Dec 2026, 09:00 UTC
+    title:'Incoming bank transfer',
+    who:'Lise Marie C François',
+    iban:'DE92 2022 0800 0040 7705 24',
+    amount:5.00,
+    dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Incoming transfer from Lise Marie C François'
+  },
+
+  // Existing — Alex Millers incoming €5,000 (27 Nov 2026)
+  {
+    id:'SIM-20261127-5000',
+    createdAt:Date.UTC(2026,10,27,10,0,0),
+    title:'Incoming bank transfer',
+    who:'Alex Millers',
+    iban:'LT753250060634882631',
+    amount:5000.00,
+    dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Incoming transfer from Alex Millers'
+  },
+
+  // Existing — Lise Marie incoming €3,000 (01 Dec 2026)
+  {
+    id:'SIM-20261201-001',
+    createdAt:Date.UTC(2026,11,1,9,30,0),
+    title:'Incoming bank transfer',
+    who:'Lise Marie C François',
+    iban:'DE92 2022 0800 0040 7705 24',
+    amount:3000.00,
+    dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Incoming transfer'
+  },
+
+  // Existing — Adam Arons incoming €5,000 (01 Dec 2026)
+  {
+    id:'SIM-20261201-002',
+    createdAt:Date.UTC(2026,11,1,14,15,0),
+    title:'Incoming bank transfer',
+    who:'Adam Arons',
+    iban:'LT75 3250 0606 3488 2631',
+    amount:5000.00,
+    dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Incoming transfer'
+  },
+
+  // Existing — PANIM AI incoming €83,884 (09 Nov 2026)
+  {
+    id:'SIM-20261109-001',
+    createdAt:Date.UTC(2026,10,9,10,0,0),
+    title:'Incoming bank transfer',
+    who:'PANIM AI SYSTEM LIMITED',
+    amount:83884.00,
+    dir:'in',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Incoming transfer'
+  },
+
+  // Existing — outgoing €167 (09 Nov 2026)
+  {
+    id:'SIM-20261109-002',
+    createdAt:Date.UTC(2026,10,9,11,0,0),
+    title:'Outgoing bank transfer',
+    who:'LISE MARIE C FRANCOIS',
+    iban:'BE73 2500 0379 0260',
+    amount:167.00,
+    dir:'out',status:'posted',category:'Transfer',currency:'EUR',
+    ref:'Outgoing transfer'
+  }
+],
     payees:[{
       id:'lise-beneficiary',
       name:'LISE MARIE C FRANCOIS',
